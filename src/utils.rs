@@ -6,7 +6,7 @@ use std::{
 
 use anyhow::{Context, bail};
 
-use crate::track::Track;
+use crate::track::PlainlistTrack;
 
 pub enum PlaylistType {
     /// Plainlist format (.plainlist extension)
@@ -168,7 +168,11 @@ where
 /// Write tracks to a plainlist file
 ///
 /// The `append` argument controls whether to append to existing file or overwrite
-pub fn write_plainlist<P>(tracks: &[Track], out_path: P, append: bool) -> anyhow::Result<()>
+pub fn write_plainlist<P>(
+    tracks: &[PlainlistTrack],
+    out_path: P,
+    append: bool,
+) -> anyhow::Result<()>
 where
     P: AsRef<Path>,
 {

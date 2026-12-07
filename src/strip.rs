@@ -6,7 +6,7 @@ use tracing::{error, info};
 
 use crate::{
     library::{Library, QueryResult},
-    track::{Track, scan_dir},
+    track::{PlainlistTrack, scan_dir},
     utils::{PlaylistType, ensure_extension},
 };
 
@@ -64,7 +64,7 @@ pub fn process_strip(args: StripArgs) -> anyhow::Result<()> {
         }
 
         let track = l
-            .parse::<Track>()
+            .parse::<PlainlistTrack>()
             .with_context(|| format!("invalid format in line {}: '{}'", i + 1, l))?;
         match library.query(&track) {
             QueryResult::NotFound => {

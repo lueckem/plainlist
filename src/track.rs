@@ -20,12 +20,12 @@ use walkdir::WalkDir;
 
 /// Represents a track with its title and list of artists
 #[derive(Debug, Clone)]
-pub struct Track {
+pub struct PlainlistTrack {
     pub title: String,
     pub artists: Vec<String>,
 }
 
-impl Track {
+impl PlainlistTrack {
     pub fn new(title: String, artists: Vec<String>) -> Self {
         Self { title, artists }
     }
@@ -46,7 +46,7 @@ pub enum ParsePlainError {
 ///
 /// Parses a string in the format "artist -- title" into a Track object.
 /// Supports various artist separators like "; ", " / ", and " feat. ".
-impl FromStr for Track {
+impl FromStr for PlainlistTrack {
     type Err = ParsePlainError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
@@ -70,12 +70,12 @@ impl FromStr for Track {
             return Err(ParsePlainError::EmptyArtist);
         }
 
-        Ok(Track::new(title, artists))
+        Ok(PlainlistTrack::new(title, artists))
     }
 }
 
 /// Display a track in plainlist format
-impl Display for Track {
+impl Display for PlainlistTrack {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{} -- {}", self.artists.join("; "), self.title)
     }
@@ -84,7 +84,7 @@ impl Display for Track {
 /// Read tracks from a plainlist file
 ///
 /// Parses a plainlist file and extracts all tracks, skipping comments and empty lines.
-pub fn read_tracks_from_plainlist(path: impl AsRef<Path>) -> anyhow::Result<Vec<Track>> {
+pub fn read_tracks_from_plainlist(path: impl AsRef<Path>) -> anyhow::Result<Vec<PlainlistTrack>> {
     let content = std::fs::read_to_string(path)?;
 
     let mut tracks = Vec::new();
@@ -96,7 +96,7 @@ pub fn read_tracks_from_plainlist(path: impl AsRef<Path>) -> anyhow::Result<Vec<
             continue;
         }
         let track = l
-            .parse::<Track>()
+            .parse::<PlainlistTrack>()
             .with_context(|| format!("invalid format in line {}: '{}'", i + 1, l))?;
         tracks.push(track);
     }
@@ -178,9 +178,9 @@ impl Display for LocalTrack {
     }
 }
 
-impl From<LocalTrack> for Track {
+impl From<LocalTrack> for PlainlistTrack {
     fn from(value: LocalTrack) -> Self {
-        Track::new(value.title, value.artists)
+        PlainlistTrack::new(value.title, value.artists)
     }
 }
 
@@ -313,7 +313,7 @@ mod tests {
     #[case("Earth, Wind & Fire -- September", "September", vec!["Earth, Wind & Fire"])]
     #[case("BABY GRAVY / Yung Gravy; bbno$ feat. Rich Brian -- C'est La Vie", "C'est La Vie", vec!["BABY GRAVY", "Yung Gravy", "bbno$", "Rich Brian"])]
     fn track_from_str(#[case] input: &str, #[case] title: &str, #[case] artists: Vec<&str>) {
-        let track = Track::from_str(input).unwrap();
+        let track = PlainlistTrack::from_str(input).unwrap();
         assert_eq!(track.title, title);
         assert_eq!(track.artists, artists);
     }
@@ -326,7 +326,7 @@ mod tests {
     #[case(" -- Chop Suey")]
     #[case("   -- Chop Suey")]
     fn track_from_str_err(#[case] input: &str) {
-        assert!(Track::from_str(input).is_err())
+        assert!(PlainlistTrack::from_str(input).is_err())
     }
 
     #[rstest]
@@ -335,7 +335,7 @@ mod tests {
     #[case("BABY GRAVY; Yung Gravy; bbno$; Rich Brian -- C'est La Vie", "C'est La Vie", vec!["BABY GRAVY", "Yung Gravy", "bbno$", "Rich Brian"])]
     fn track_to_str(#[case] expected: &str, #[case] title: &str, #[case] artists: Vec<&str>) {
         // let artists: Vec<String> = artists.to_owned();
-        let track = Track::new(
+        let track = PlainlistTrack::new(
             title.to_owned(),
             artists.into_iter().map(str::to_string).collect(),
         );

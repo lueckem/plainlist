@@ -13,7 +13,7 @@ use tabled::settings::{
 
 use crate::{
     normalize::{NormalizedArtist, NormalizedTitle, norm_artist_btreeset},
-    track::{Track, read_tracks_from_plainlist},
+    track::{PlainlistTrack, read_tracks_from_plainlist},
     utils::{PlaylistType, ensure_extension},
 };
 
@@ -60,7 +60,7 @@ pub fn process_info(args: InfoArgs) -> anyhow::Result<()> {
 ///
 /// Returns a Vec with elements (artist, count),
 /// sorted by count in descending order.
-fn artists_counts(tracks: &[Track]) -> Vec<(String, usize)> {
+fn artists_counts(tracks: &[PlainlistTrack]) -> Vec<(String, usize)> {
     // norm_artist -> (artist, count)
     let mut artists: HashMap<NormalizedArtist, (String, usize)> = HashMap::new();
 
@@ -77,7 +77,7 @@ fn artists_counts(tracks: &[Track]) -> Vec<(String, usize)> {
 }
 
 /// Check if there are duplicates and print them
-fn print_duplicates(tracks: &[Track]) {
+fn print_duplicates(tracks: &[PlainlistTrack]) {
     let dup_idxs = duplicate_tracks_idxs(&tracks);
     if !dup_idxs.is_empty() {
         println!("Number of duplicate songs: {}", dup_idxs.len());
@@ -96,7 +96,7 @@ fn print_duplicates(tracks: &[Track]) {
 ///
 /// Returns groups of indices into `tracks`. Each group has at least two
 /// indices in ascending order, and groups are sorted by their first index.
-fn duplicate_tracks_idxs(tracks: &[Track]) -> Vec<Vec<usize>> {
+fn duplicate_tracks_idxs(tracks: &[PlainlistTrack]) -> Vec<Vec<usize>> {
     let mut groups: HashMap<(NormalizedTitle, BTreeSet<NormalizedArtist>), Vec<usize>> =
         HashMap::new();
 
@@ -146,8 +146,8 @@ fn print_top_artists(ac: Vec<(String, usize)>, num_tracks: usize, num_top_artist
 mod tests {
     use super::*;
 
-    fn track(title: &str, artists: &[&str]) -> Track {
-        Track::new(
+    fn track(title: &str, artists: &[&str]) -> PlainlistTrack {
+        PlainlistTrack::new(
             title.to_string(),
             artists.iter().map(|a| a.to_string()).collect(),
         )

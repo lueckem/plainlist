@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use tracing::{debug, info, warn};
 
 use crate::{
-    track::{LocalTrack, Track, split_artists},
+    track::{LocalTrack, PlainlistTrack, split_artists},
     utils::{PlaylistType, collect_inputs_outputs, write_plainlist},
 };
 
@@ -150,7 +150,7 @@ fn extract_m3u(in_path: &Path, out_path: &Path) -> anyhow::Result<()> {
         tracks.push(lt);
     }
 
-    let tracks: Vec<Track> = tracks.into_iter().map(Into::into).collect();
+    let tracks: Vec<PlainlistTrack> = tracks.into_iter().map(Into::into).collect();
 
     let mut content = String::new();
     for t in tracks.iter() {
@@ -206,7 +206,7 @@ fn process_extract_spotify(args: ExtractArgs) -> anyhow::Result<()> {
             playlist.name
         );
 
-        let tracks: Vec<Track> = playlist
+        let tracks: Vec<PlainlistTrack> = playlist
             .items
             .iter()
             .map(|item| item.track.clone().into())
@@ -243,7 +243,7 @@ struct SpotifyTrack {
     artist_name: String,
 }
 
-impl From<SpotifyTrack> for Track {
+impl From<SpotifyTrack> for PlainlistTrack {
     fn from(value: SpotifyTrack) -> Self {
         // Spotify typically stores only the main artist in `artist_name`
         // and the other artist in the `track_name` as "(feat. ...)"
@@ -262,7 +262,7 @@ impl From<SpotifyTrack> for Track {
             }
         };
 
-        Track::new(title, artists)
+        PlainlistTrack::new(title, artists)
     }
 }
 
@@ -287,7 +287,7 @@ fn process_extract_jspf(args: ExtractArgs) -> anyhow::Result<()> {
 
     let playlist = &jspf_file.playlist;
 
-    let tracks: Vec<Track> = playlist
+    let tracks: Vec<PlainlistTrack> = playlist
         .track
         .iter()
         .map(|item| item.clone().into())
@@ -316,8 +316,8 @@ struct JSPFTrack {
     creator: String,
 }
 
-impl From<JSPFTrack> for Track {
+impl From<JSPFTrack> for PlainlistTrack {
     fn from(value: JSPFTrack) -> Self {
-        Track::new(value.title, split_artists(&value.creator))
+        PlainlistTrack::new(value.title, split_artists(&value.creator))
     }
 }

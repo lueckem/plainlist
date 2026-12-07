@@ -7,7 +7,7 @@ use tracing::{debug, error, info, warn};
 
 use crate::{
     library::{Library, QueryResult},
-    track::{Track, read_tracks_from_plainlist, scan_dir},
+    track::{PlainlistTrack, read_tracks_from_plainlist, scan_dir},
     utils::{PlaylistType, collect_inputs_outputs, write_playlist_m3u},
 };
 
@@ -118,7 +118,7 @@ pub fn process_resolve(args: ResolveArgs) -> anyhow::Result<()> {
 ///
 /// This function attempts to match each track from the plainlist against the library.
 /// It handles various query results including not found, artist mismatch, and ambiguous matches.
-fn resolve_plainlist(plainlist_tracks: &[Track], library: &Library) -> Vec<PathBuf> {
+fn resolve_plainlist(plainlist_tracks: &[PlainlistTrack], library: &Library) -> Vec<PathBuf> {
     let mut paths = Vec::with_capacity(plainlist_tracks.len());
     for t in plainlist_tracks {
         let track_path = match library.query(&t) {

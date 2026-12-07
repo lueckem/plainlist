@@ -6,7 +6,7 @@ use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
 
 use crate::{
     normalize::{NormalizedArtist, NormalizedTitle, norm_artist_set},
-    track::{LocalTrack, Track},
+    track::{LocalTrack, PlainlistTrack},
 };
 
 /// Result of querying the library for a track
@@ -89,7 +89,7 @@ impl Library {
     ///    artists, try to break the tie by title similarity (levenshtein distance).
     ///    If one candidate is strictly closest, return Found or FoundArtistMismatch.
     ///    Else, return Ambiguous.
-    pub fn query(&self, t: &Track) -> QueryResult<'_> {
+    pub fn query(&self, t: &PlainlistTrack) -> QueryResult<'_> {
         let norm_title = NormalizedTitle::new(&t.title);
         let Some(candidates) = self.tracks.get(&norm_title) else {
             return QueryResult::NotFound;
@@ -202,7 +202,7 @@ mod tests {
 
     // Helper function to create a LocalTrack for testing
     fn create_local_track(title: &str, artists: Vec<&str>) -> LocalTrack {
-        let track = Track::new(
+        let track = PlainlistTrack::new(
             title.to_string(),
             artists.into_iter().map(|s| s.to_string()).collect(),
         );
@@ -254,7 +254,7 @@ mod tests {
 
     #[rstest]
     fn test_query_found(library: Library) {
-        let track: Track = "Metallica -- Master of Puppets".parse().unwrap();
+        let track: PlainlistTrack = "Metallica -- Master of Puppets".parse().unwrap();
 
         let QueryResult::Found(lt) = library.query(&track) else {
             panic!("Expected QueryResult::Found")
@@ -265,7 +265,7 @@ mod tests {
 
     #[rstest]
     fn test_query_found_normalization(library: Library) {
-        let track: Track = "METALLICA -- MASTER OF PUPPETS".parse().unwrap();
+        let track: PlainlistTrack = "METALLICA -- MASTER OF PUPPETS".parse().unwrap();
 
         let QueryResult::Found(lt) = library.query(&track) else {
             panic!("Expected QueryResult::Found")
@@ -276,7 +276,7 @@ mod tests {
 
     #[rstest]
     fn test_query_found_artist_order_irrelevant(library: Library) {
-        let track: Track = "Jay-Z; Linkin Park -- Numb / Encore".parse().unwrap();
+        let track: PlainlistTrack = "Jay-Z; Linkin Park -- Numb / Encore".parse().unwrap();
 
         let QueryResult::Found(lt) = library.query(&track) else {
             panic!("Expected QueryResult::Found")
@@ -288,7 +288,7 @@ mod tests {
     #[rstest]
     fn test_query_found_same_title_selects_by_artist(library: Library) {
         // must not match "Nine Inch Nails -- Hurt"
-        let track: Track = "Johnny Cash -- Hurt".parse().unwrap();
+        let track: PlainlistTrack = "Johnny Cash -- Hurt".parse().unwrap();
 
         let QueryResult::Found(lt) = library.query(&track) else {
             panic!("Expected QueryResult::Found")
@@ -301,7 +301,7 @@ mod tests {
     fn test_query_found_second_artist_disambiguates(library: Library) {
         // "Zedd" alone would be ambiguous, but "Zedd; Rihanna" has a larger
         // intersection with exactly one candidate.
-        let track: Track = "Zedd; Rihanna -- Stay".parse().unwrap();
+        let track: PlainlistTrack = "Zedd; Rihanna -- Stay".parse().unwrap();
 
         let QueryResult::Found(lt) = library.query(&track) else {
             panic!("Expected QueryResult::Found")
@@ -312,7 +312,7 @@ mod tests {
     #[rstest]
     fn test_query_found_prefers_exact_match_over_superset(library: Library) {
         // Both candidates have intersection 2; the smaller artist set wins.
-        let track: Track = "Post Malone; Swae Lee -- Sunflower".parse().unwrap();
+        let track: PlainlistTrack = "Post Malone; Swae Lee -- Sunflower".parse().unwrap();
 
         let QueryResult::Found(lt) = library.query(&track) else {
             panic!("Expected QueryResult::Found")
@@ -323,7 +323,7 @@ mod tests {
     #[rstest]
     fn test_query_found_prefers_exact_match_over_subset(library: Library) {
         // The 3-artist candidate has the larger intersection (3 vs 2).
-        let track: Track = "Post Malone; Swae Lee; DJ Snake -- Sunflower"
+        let track: PlainlistTrack = "Post Malone; Swae Lee; DJ Snake -- Sunflower"
             .parse()
             .unwrap();
 
@@ -336,7 +336,7 @@ mod tests {
     #[rstest]
     fn test_query_found_decided_by_title_similarity(library: Library) {
         // `Hey Jude - Remastered 2009` is more similar than `Hey Jude`
-        let track: Track = "The Beatles -- Hey Jude - Remastered".parse().unwrap();
+        let track: PlainlistTrack = "The Beatles -- Hey Jude - Remastered".parse().unwrap();
 
         let QueryResult::Found(lt) = library.query(&track) else {
             panic!("Expected QueryResult::Found")
@@ -349,7 +349,7 @@ mod tests {
 
     #[rstest]
     fn test_query_artist_mismatch_missing_artist(library: Library) {
-        let track: Track = "Jay-Z -- Numb / Encore".parse().unwrap();
+        let track: PlainlistTrack = "Jay-Z -- Numb / Encore".parse().unwrap();
 
         let QueryResult::FoundArtistMismatch(lt) = library.query(&track) else {
             panic!("Expected QueryResult::FoundArtistMismatch")
@@ -360,7 +360,7 @@ mod tests {
 
     #[rstest]
     fn test_query_artist_mismatch_additional_artist(library: Library) {
-        let track: Track = "Sean Paul; Sia -- Cheap Thrills".parse().unwrap();
+        let track: PlainlistTrack = "Sean Paul; Sia -- Cheap Thrills".parse().unwrap();
 
         let QueryResult::FoundArtistMismatch(lt) = library.query(&track) else {
             panic!("Expected QueryResult::FoundArtistMismatch")
@@ -372,7 +372,7 @@ mod tests {
     #[rstest]
     fn test_query_artist_mismatch_partial_overlap(library: Library) {
         // Overlap on one artist, but each side has an artist the other lacks.
-        let track: Track = "Linkin Park; Eminem -- Numb / Encore".parse().unwrap();
+        let track: PlainlistTrack = "Linkin Park; Eminem -- Numb / Encore".parse().unwrap();
 
         let QueryResult::FoundArtistMismatch(lt) = library.query(&track) else {
             panic!("Expected QueryResult::FoundArtistMismatch")
@@ -383,7 +383,7 @@ mod tests {
     #[rstest]
     fn test_query_artist_mismatch_prefers_smaller_artist_set(library: Library) {
         // Both candidates have intersection 1; {A, B, C} beats {A, X, Y, Z}.
-        let track: Track = "A -- Crowded Track".parse().unwrap();
+        let track: PlainlistTrack = "A -- Crowded Track".parse().unwrap();
 
         let QueryResult::FoundArtistMismatch(lt) = library.query(&track) else {
             panic!("Expected QueryResult::FoundArtistMismatch")
@@ -394,7 +394,7 @@ mod tests {
     #[rstest]
     fn test_query_artist_mismatch_prefers_smaller_set_subset_query(library: Library) {
         // Query is a strict subset of both candidates.
-        let track: Track = "Post Malone -- Sunflower".parse().unwrap();
+        let track: PlainlistTrack = "Post Malone -- Sunflower".parse().unwrap();
 
         let QueryResult::FoundArtistMismatch(lt) = library.query(&track) else {
             panic!("Expected QueryResult::FoundArtistMismatch")
@@ -406,7 +406,7 @@ mod tests {
     fn test_query_artist_mismatch_larger_intersection_beats_smaller(library: Library) {
         // {Post Malone, Swae Lee}: intersection 1, size 2
         // {Post Malone, Swae Lee, DJ Snake}: intersection 2, size 3  <- wins
-        let track: Track = "Swae Lee; DJ Snake -- Sunflower".parse().unwrap();
+        let track: PlainlistTrack = "Swae Lee; DJ Snake -- Sunflower".parse().unwrap();
 
         let QueryResult::FoundArtistMismatch(lt) = library.query(&track) else {
             panic!("Expected QueryResult::FoundArtistMismatch")
@@ -418,7 +418,7 @@ mod tests {
     fn test_query_artist_mismatch_decided_by_title_similarity(library: Library) {
         // `Hey Jude - Remastered 2009` is more similar than `Hey Jude`,
         // but the artists do not match
-        let track: Track = "The Beatles; John Lennon -- Hey Jude - Remastered"
+        let track: PlainlistTrack = "The Beatles; John Lennon -- Hey Jude - Remastered"
             .parse()
             .unwrap();
 
@@ -433,7 +433,7 @@ mod tests {
 
     #[rstest]
     fn test_query_ambiguous_shared_artist(library: Library) {
-        let track: Track = "Zedd -- Stay".parse().unwrap();
+        let track: PlainlistTrack = "Zedd -- Stay".parse().unwrap();
 
         let QueryResult::Ambiguous(candidates) = library.query(&track) else {
             panic!("Expected QueryResult::Ambiguous")
@@ -450,7 +450,7 @@ mod tests {
     #[rstest]
     fn test_query_ambiguous_query_matches_all_candidates_equally(library: Library) {
         // Each "Hurt" candidate matches exactly one query artist.
-        let track: Track = "Nine Inch Nails; Johnny Cash -- Hurt".parse().unwrap();
+        let track: PlainlistTrack = "Nine Inch Nails; Johnny Cash -- Hurt".parse().unwrap();
 
         let QueryResult::Ambiguous(candidates) = library.query(&track) else {
             panic!("Expected QueryResult::Ambiguous")
@@ -462,7 +462,7 @@ mod tests {
     #[rstest]
     fn test_query_ambiguous_exact_duplicates(library: Library) {
         // perfect match but the library holds two identical entries
-        let track: Track = "Adele -- Hello".parse().unwrap();
+        let track: PlainlistTrack = "Adele -- Hello".parse().unwrap();
 
         let QueryResult::Ambiguous(candidates) = library.query(&track) else {
             panic!("Expected QueryResult::Ambiguous")
@@ -478,19 +478,19 @@ mod tests {
 
     #[rstest]
     fn test_query_not_found(library: Library) {
-        let track: Track = "System Of A Down -- Chop Suey".parse().unwrap();
+        let track: PlainlistTrack = "System Of A Down -- Chop Suey".parse().unwrap();
         assert!(matches!(library.query(&track), QueryResult::NotFound));
     }
 
     #[rstest]
     fn test_query_not_found_title_exists_but_not_artist(library: Library) {
-        let track: Track = "Christina Aguilera -- Hurt".parse().unwrap();
+        let track: PlainlistTrack = "Christina Aguilera -- Hurt".parse().unwrap();
         assert!(matches!(library.query(&track), QueryResult::NotFound));
     }
 
     #[rstest]
     fn test_query_not_found_artist_exists_but_not_title(library: Library) {
-        let track: Track = "Metallica -- Enter Sandman".parse().unwrap();
+        let track: PlainlistTrack = "Metallica -- Enter Sandman".parse().unwrap();
         assert!(matches!(library.query(&track), QueryResult::NotFound));
     }
 }
