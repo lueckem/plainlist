@@ -72,7 +72,7 @@ impl Library {
     }
 
     pub fn insert(&mut self, lt: LocalTrack) {
-        let norm_title = NormalizedTitle::new(&lt.track.title);
+        let norm_title = NormalizedTitle::new(&lt.title);
         self.tracks.entry(norm_title).or_default().push(lt);
     }
 
@@ -115,7 +115,7 @@ fn score_candidates<'a>(
     candidates
         .iter()
         .filter_map(|lt| {
-            let artists = norm_artist_set(&lt.track.artists);
+            let artists = norm_artist_set(&lt.artists);
             let overlap = artists.intersection(query_artists).count();
             (overlap > 0).then(|| ScoredCandidate {
                 track: lt,
@@ -174,7 +174,7 @@ fn unique_closest_title(query_title: &str, candidates: &[ScoredCandidate<'_>]) -
     let query_title = normalize_title(query_title);
     let distances: Vec<usize> = candidates
         .iter()
-        .map(|c| levenshtein(&query_title, &normalize_title(&c.track.track.title)))
+        .map(|c| levenshtein(&query_title, &normalize_title(&c.track.title)))
         .collect();
 
     let min = *distances.iter().min()?;
@@ -259,8 +259,8 @@ mod tests {
         let QueryResult::Found(lt) = library.query(&track) else {
             panic!("Expected QueryResult::Found")
         };
-        assert_eq!(lt.track.title, "Master of Puppets");
-        assert_eq!(lt.track.artists, vec!["Metallica"]);
+        assert_eq!(lt.title, "Master of Puppets");
+        assert_eq!(lt.artists, vec!["Metallica"]);
     }
 
     #[rstest]
@@ -270,8 +270,8 @@ mod tests {
         let QueryResult::Found(lt) = library.query(&track) else {
             panic!("Expected QueryResult::Found")
         };
-        assert_eq!(lt.track.title, "Master of Puppets");
-        assert_eq!(lt.track.artists, vec!["Metallica"]);
+        assert_eq!(lt.title, "Master of Puppets");
+        assert_eq!(lt.artists, vec!["Metallica"]);
     }
 
     #[rstest]
@@ -281,8 +281,8 @@ mod tests {
         let QueryResult::Found(lt) = library.query(&track) else {
             panic!("Expected QueryResult::Found")
         };
-        assert_eq!(lt.track.title, "Numb / Encore");
-        assert_eq!(lt.track.artists, vec!["Linkin Park", "Jay-Z"]);
+        assert_eq!(lt.title, "Numb / Encore");
+        assert_eq!(lt.artists, vec!["Linkin Park", "Jay-Z"]);
     }
 
     #[rstest]
@@ -293,8 +293,8 @@ mod tests {
         let QueryResult::Found(lt) = library.query(&track) else {
             panic!("Expected QueryResult::Found")
         };
-        assert_eq!(lt.track.title, "Hurt");
-        assert_eq!(lt.track.artists, vec!["Johnny Cash"]);
+        assert_eq!(lt.title, "Hurt");
+        assert_eq!(lt.artists, vec!["Johnny Cash"]);
     }
 
     #[rstest]
@@ -306,7 +306,7 @@ mod tests {
         let QueryResult::Found(lt) = library.query(&track) else {
             panic!("Expected QueryResult::Found")
         };
-        assert_eq!(lt.track.artists, vec!["Zedd", "Rihanna"]);
+        assert_eq!(lt.artists, vec!["Zedd", "Rihanna"]);
     }
 
     #[rstest]
@@ -317,7 +317,7 @@ mod tests {
         let QueryResult::Found(lt) = library.query(&track) else {
             panic!("Expected QueryResult::Found")
         };
-        assert_eq!(lt.track.artists, vec!["Post Malone", "Swae Lee"]);
+        assert_eq!(lt.artists, vec!["Post Malone", "Swae Lee"]);
     }
 
     #[rstest]
@@ -330,10 +330,7 @@ mod tests {
         let QueryResult::Found(lt) = library.query(&track) else {
             panic!("Expected QueryResult::Found")
         };
-        assert_eq!(
-            lt.track.artists,
-            vec!["Post Malone", "Swae Lee", "DJ Snake"]
-        );
+        assert_eq!(lt.artists, vec!["Post Malone", "Swae Lee", "DJ Snake"]);
     }
 
     #[rstest]
@@ -344,8 +341,8 @@ mod tests {
         let QueryResult::Found(lt) = library.query(&track) else {
             panic!("Expected QueryResult::Found")
         };
-        assert_eq!(lt.track.title, "Hey Jude - Remastered 2009");
-        assert_eq!(lt.track.artists, vec!["The Beatles"]);
+        assert_eq!(lt.title, "Hey Jude - Remastered 2009");
+        assert_eq!(lt.artists, vec!["The Beatles"]);
     }
 
     // ---------- Test QueryResult::FoundArtistMismatch ----------
@@ -357,8 +354,8 @@ mod tests {
         let QueryResult::FoundArtistMismatch(lt) = library.query(&track) else {
             panic!("Expected QueryResult::FoundArtistMismatch")
         };
-        assert_eq!(lt.track.title, "Numb / Encore");
-        assert_eq!(lt.track.artists, vec!["Linkin Park", "Jay-Z"]);
+        assert_eq!(lt.title, "Numb / Encore");
+        assert_eq!(lt.artists, vec!["Linkin Park", "Jay-Z"]);
     }
 
     #[rstest]
@@ -368,8 +365,8 @@ mod tests {
         let QueryResult::FoundArtistMismatch(lt) = library.query(&track) else {
             panic!("Expected QueryResult::FoundArtistMismatch")
         };
-        assert_eq!(lt.track.title, "Cheap Thrills");
-        assert_eq!(lt.track.artists, vec!["Sia"]);
+        assert_eq!(lt.title, "Cheap Thrills");
+        assert_eq!(lt.artists, vec!["Sia"]);
     }
 
     #[rstest]
@@ -380,7 +377,7 @@ mod tests {
         let QueryResult::FoundArtistMismatch(lt) = library.query(&track) else {
             panic!("Expected QueryResult::FoundArtistMismatch")
         };
-        assert_eq!(lt.track.artists, vec!["Linkin Park", "Jay-Z"]);
+        assert_eq!(lt.artists, vec!["Linkin Park", "Jay-Z"]);
     }
 
     #[rstest]
@@ -391,7 +388,7 @@ mod tests {
         let QueryResult::FoundArtistMismatch(lt) = library.query(&track) else {
             panic!("Expected QueryResult::FoundArtistMismatch")
         };
-        assert_eq!(lt.track.artists, vec!["A", "B", "C"]);
+        assert_eq!(lt.artists, vec!["A", "B", "C"]);
     }
 
     #[rstest]
@@ -402,7 +399,7 @@ mod tests {
         let QueryResult::FoundArtistMismatch(lt) = library.query(&track) else {
             panic!("Expected QueryResult::FoundArtistMismatch")
         };
-        assert_eq!(lt.track.artists, vec!["Post Malone", "Swae Lee"]);
+        assert_eq!(lt.artists, vec!["Post Malone", "Swae Lee"]);
     }
 
     #[rstest]
@@ -414,10 +411,7 @@ mod tests {
         let QueryResult::FoundArtistMismatch(lt) = library.query(&track) else {
             panic!("Expected QueryResult::FoundArtistMismatch")
         };
-        assert_eq!(
-            lt.track.artists,
-            vec!["Post Malone", "Swae Lee", "DJ Snake"]
-        );
+        assert_eq!(lt.artists, vec!["Post Malone", "Swae Lee", "DJ Snake"]);
     }
 
     #[rstest]
@@ -431,8 +425,8 @@ mod tests {
         let QueryResult::FoundArtistMismatch(lt) = library.query(&track) else {
             panic!("Expected QueryResult::FoundArtistMismatch")
         };
-        assert_eq!(lt.track.title, "Hey Jude - Remastered 2009");
-        assert_eq!(lt.track.artists, vec!["The Beatles"]);
+        assert_eq!(lt.title, "Hey Jude - Remastered 2009");
+        assert_eq!(lt.artists, vec!["The Beatles"]);
     }
 
     // ---------- Test QueryResult::Ambiguous ----------
@@ -444,10 +438,8 @@ mod tests {
         let QueryResult::Ambiguous(candidates) = library.query(&track) else {
             panic!("Expected QueryResult::Ambiguous")
         };
-        let mut artists: Vec<Vec<String>> = candidates
-            .iter()
-            .map(|lt| lt.track.artists.clone())
-            .collect();
+        let mut artists: Vec<Vec<String>> =
+            candidates.iter().map(|lt| lt.artists.clone()).collect();
         artists.sort();
         assert_eq!(
             artists,
@@ -464,7 +456,7 @@ mod tests {
             panic!("Expected QueryResult::Ambiguous")
         };
         assert_eq!(candidates.len(), 2);
-        assert!(candidates.iter().all(|lt| lt.track.title == "Hurt"));
+        assert!(candidates.iter().all(|lt| lt.title == "Hurt"));
     }
 
     #[rstest]
@@ -477,8 +469,8 @@ mod tests {
         };
         assert_eq!(candidates.len(), 2);
         for lt in candidates {
-            assert_eq!(lt.track.title, "Hello");
-            assert_eq!(lt.track.artists, vec!["Adele"]);
+            assert_eq!(lt.title, "Hello");
+            assert_eq!(lt.artists, vec!["Adele"]);
         }
     }
 

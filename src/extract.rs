@@ -150,9 +150,11 @@ fn extract_m3u(in_path: &Path, out_path: &Path) -> anyhow::Result<()> {
         tracks.push(lt);
     }
 
+    let tracks: Vec<Track> = tracks.into_iter().map(Into::into).collect();
+
     let mut content = String::new();
-    for lt in tracks.iter() {
-        content.push_str(&lt.track.to_string());
+    for t in tracks.iter() {
+        content.push_str(&t.to_string());
         content.push('\n');
     }
     std::fs::write(out_path, content)?;

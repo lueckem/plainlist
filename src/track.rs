@@ -108,7 +108,8 @@ pub fn read_tracks_from_plainlist(path: impl AsRef<Path>) -> anyhow::Result<Vec<
 /// Represents a track that has been read from a music file and includes metadata like album, disc, and track number.
 #[derive(Debug, Clone)]
 pub struct LocalTrack {
-    pub track: Track,
+    pub title: String,
+    pub artists: Vec<String>,
     pub album: Option<String>,
     pub disc: Option<u32>,
     pub number: Option<u32>,
@@ -124,9 +125,9 @@ impl LocalTrack {
         number: Option<u32>,
         path: PathBuf,
     ) -> Self {
-        let track = Track::new(title, artists);
         Self {
-            track,
+            title,
+            artists,
             album,
             disc,
             number,
@@ -162,6 +163,24 @@ impl LocalTrack {
         let number = tag.track();
 
         Ok(Self::new(title, artists, album, disc, number, path))
+    }
+}
+
+impl Display for LocalTrack {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "{} -- {} ({})",
+            self.artists.join("; "),
+            self.title,
+            self.path.display()
+        )
+    }
+}
+
+impl From<LocalTrack> for Track {
+    fn from(value: LocalTrack) -> Self {
+        Track::new(value.title, value.artists)
     }
 }
 
@@ -258,7 +277,7 @@ pub fn sort_tracks(tracks: &mut Vec<LocalTrack>) {
             }
             (None, Some(_)) => return std::cmp::Ordering::Greater,
             (Some(_), None) => return std::cmp::Ordering::Less,
-            (None, None) => return a.track.title.cmp(&b.track.title),
+            (None, None) => return a.title.cmp(&b.title),
         }
         // If albums are equal, compare disc and track numbers
         match (&a.disc, &b.disc) {
@@ -274,7 +293,7 @@ pub fn sort_tracks(tracks: &mut Vec<LocalTrack>) {
             (Some(num_a), Some(num_b)) => num_a.cmp(num_b),
             (None, Some(_)) => std::cmp::Ordering::Greater,
             (Some(_), None) => std::cmp::Ordering::Less,
-            (None, None) => a.track.title.cmp(&b.track.title),
+            (None, None) => a.title.cmp(&b.title),
         }
     });
 }

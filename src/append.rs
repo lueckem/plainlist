@@ -6,7 +6,7 @@ use tracing::info;
 
 use crate::{
     normalize::{NormalizedAlbum, NormalizedArtist},
-    track::{LocalTrack, scan_dir, sort_tracks},
+    track::{LocalTrack, Track, scan_dir, sort_tracks},
     utils::{PlaylistType, ensure_extension, write_plainlist},
 };
 
@@ -51,7 +51,7 @@ pub fn process_append(args: AppendArgs) -> anyhow::Result<()> {
 
     sort_tracks(&mut tracks);
 
-    let tracks: Vec<_> = tracks.into_iter().map(|lt| lt.track).collect();
+    let tracks: Vec<Track> = tracks.into_iter().map(Into::into).collect();
 
     write_plainlist(&tracks, &args.input, true)
         .with_context(|| format!("failed to write to plainlist '{}'", args.input.display()))?;
@@ -86,8 +86,7 @@ fn scan_and_filter_tracks(args: &AppendArgs) -> anyhow::Result<Vec<LocalTrack>> 
         tracks = tracks
             .into_iter()
             .filter(|lt| {
-                lt.track
-                    .artists
+                lt.artists
                     .iter()
                     .map(|a| NormalizedArtist::new(a))
                     .any(|na| na == norm_artist)

@@ -131,12 +131,7 @@ fn resolve_plainlist(plainlist_tracks: &[Track], library: &Library) -> Vec<PathB
                 &lt.path
             }
             QueryResult::FoundArtistMismatch(lt) => {
-                info!(
-                    "Artist mismatch: '{}' vs '{}' at '{}'",
-                    t,
-                    lt.track,
-                    lt.path.display()
-                );
+                info!("Artist mismatch: '{}' vs '{}'", t, lt,);
                 &lt.path
             }
             QueryResult::Ambiguous(lts) => {
