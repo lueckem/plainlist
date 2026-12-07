@@ -13,14 +13,17 @@ pub enum PlaylistType {
     Plainlist,
     /// M3U playlist format (.m3u and .m3u8 extensions)
     M3U,
+    /// JSON format for sharing playlists
+    JSPF,
 }
 
 impl PlaylistType {
     /// Get the file extensions associated with this playlist type
-    pub fn extensions(&self) -> Vec<&str> {
+    pub fn extensions(&self) -> &'static [&'static str] {
         match self {
-            Self::Plainlist => vec!["plainlist"],
-            Self::M3U => vec!["m3u", "m3u8"],
+            Self::Plainlist => &["plainlist"],
+            Self::M3U => &["m3u", "m3u8"],
+            Self::JSPF => &["jspf"],
         }
     }
 
