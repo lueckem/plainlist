@@ -48,6 +48,10 @@ impl PlaylistType {
         }
     }
 
+    pub fn matches_path(p: &Path) -> bool {
+        todo!()
+    }
+
     /// Some types always contain exactly one playlist,
     /// some may contain several playlists.
     pub fn contains_single_playlist(&self) -> bool {
@@ -145,14 +149,21 @@ pub fn collect_inputs_outputs(
 ///
 /// Validates that a file path has one of the valid extensions for the specified playlist type.
 pub fn ensure_extension(path: &Path, ptype: &PlaylistType) -> anyhow::Result<()> {
-    match path.extension() {
-        Some(e) if ptype.extensions().iter().any(|v| *v == e) => Ok(()),
-        _ => bail!(
+    if has_extension(path, ptype.extensions()) {
+        Ok(())
+    } else {
+        bail!(
             "file '{}' does not have a '.{}' extension",
             path.display(),
             ptype.main_extension(),
-        ),
+        )
     }
+}
+
+pub fn has_extension(path: &Path, exts: &[&str]) -> bool {
+    path.extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| exts.iter().any(|x| x.eq_ignore_ascii_case(e)))
 }
 
 /// Collect files with a specific playlist type from a directory
