@@ -27,7 +27,7 @@ enum ExtractSource {
     /// JSON format for sharing playlists
     JSPF,
     /// Spotify export JSON format
-    Spotify,
+    SpotifyExport,
 }
 
 impl ExtractSource {
@@ -48,7 +48,7 @@ impl From<ExtractSource> for PlaylistType {
         match value {
             ExtractSource::M3U => PlaylistType::M3U,
             ExtractSource::JSPF => PlaylistType::JSPF,
-            ExtractSource::Spotify => PlaylistType::Spotify,
+            ExtractSource::SpotifyExport => PlaylistType::SpotifyExport,
         }
     }
 }
@@ -105,14 +105,14 @@ pub fn process_extract(args: ExtractArgs) -> anyhow::Result<()> {
 
     match extr_source {
         ExtractSource::M3U => process_extract_m3u(args),
-        ExtractSource::Spotify => process_extract_spotify(args),
+        ExtractSource::SpotifyExport => process_extract_spotify(args),
         ExtractSource::JSPF => process_extract_jspf(args),
     }
 }
 
 pub fn process_extract_new(args: ExtractArgs) -> anyhow::Result<()> {
     // Spotify is treated separately
-    if let Some(ExtractSource::Spotify) = args.from {
+    if let Some(ExtractSource::SpotifyExport) = args.from {
         return process_extract_spotify(args);
     }
 
