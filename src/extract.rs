@@ -20,7 +20,7 @@ use crate::{
 };
 
 /// Source format for extraction
-#[derive(Debug, Clone, ValueEnum)]
+#[derive(Debug, Clone, Copy, ValueEnum)]
 enum ExtractSource {
     /// M3U playlist format
     M3U,
@@ -31,6 +31,10 @@ enum ExtractSource {
 }
 
 impl ExtractSource {
+    /// Sources that will be detected by file extension
+    /// when no --from is specified
+    const AUTO_DETECTABLE: [Self; 2] = [Self::M3U, Self::JSPF];
+
     /// Guess the extraction source from file extension
     fn guess_from_path(p: &Path) -> Option<Self> {
         let ext = p.extension()?.to_ascii_lowercase().into_string().ok()?;
@@ -49,6 +53,19 @@ impl From<ExtractSource> for PlaylistType {
             ExtractSource::M3U => PlaylistType::M3U,
             ExtractSource::JSPF => PlaylistType::JSPF,
             ExtractSource::SpotifyExport => PlaylistType::SpotifyExport,
+        }
+    }
+}
+
+impl TryFrom<PlaylistType> for ExtractSource {
+    type Error = &'static str;
+
+    fn try_from(value: PlaylistType) -> Result<Self, Self::Error> {
+        match value {
+            PlaylistType::M3U => Ok(ExtractSource::M3U),
+            PlaylistType::JSPF => Ok(ExtractSource::JSPF),
+            PlaylistType::SpotifyExport => Ok(ExtractSource::SpotifyExport),
+            PlaylistType::Plainlist => Err("Plainlist is not an `ExtractSource`"),
         }
     }
 }
@@ -111,11 +128,6 @@ pub fn process_extract(args: ExtractArgs) -> anyhow::Result<()> {
 }
 
 pub fn process_extract_new(args: ExtractArgs) -> anyhow::Result<()> {
-    // Spotify is treated separately
-    if let Some(ExtractSource::SpotifyExport) = args.from {
-        return process_extract_spotify(args);
-    }
-
     let inputs = discover_inputs(&args.input, args.from)?;
     if inputs.is_empty() {
         info!("Found nothing to extract");
@@ -133,32 +145,52 @@ pub fn process_extract_new(args: ExtractArgs) -> anyhow::Result<()> {
 fn discover_inputs(
     input: &Path,
     from: Option<ExtractSource>,
-) -> anyhow::Result<Vec<(PathBuf, PlaylistType)>> {
-    // valid playlist types for the input
-    let ptypes = match from {
-        Some(ExtractSource::M3U) => vec![PlaylistType::M3U],
-        Some(ExtractSource::JSPF) => vec![PlaylistType::JSPF],
-        _ => vec![PlaylistType::M3U, PlaylistType::JSPF],
+) -> anyhow::Result<Vec<(PathBuf, ExtractSource)>> {
+    if input.is_file() {
+        if let Some(extr_source) = from {
+            if !PlaylistType::from(extr_source).matches_path(input) {
+                bail!("input file type does not match --from")
+            }
+            return Ok(vec![(input.to_owned(), extr_source)]);
+        }
+
+        // no --from was specified -> guess the type
+        let Some(Ok(extr_source)) =
+            PlaylistType::guess_from_path(input).map(|p| ExtractSource::try_from(p))
+        else {
+            bail!("could not guess type, use --from")
+        };
+        return Ok(vec![(input.to_owned(), extr_source)]);
+    }
+
+    if !input.is_dir() {
+        bail!("input path '{}' does not exist", input.display());
+    }
+    // input is dir
+
+    let sources: Vec<ExtractSource> = match from {
+        Some(s) => vec![s],
+        None => ExtractSource::AUTO_DETECTABLE.to_vec(),
     };
 
-    if input.is_file() {
-        for ptype in ptypes {
-            if ensure_extension(input, &ptype).is_ok() {
-                return Ok(vec![(input.to_owned(), ptype)]);
-            }
+    let mut found = Vec::new();
+    for entry in fs::read_dir(input)
+        .with_context(|| format!("failed reading directory '{}'", input.display()))?
+    {
+        let path = entry?.path();
+        if !path.is_file() {
+            continue;
         }
-        bail!("input has different file type than --from, or file type that can not be extracted")
-    }
 
-    // input is dir
-    let mut out = Vec::new();
-    for ptype in ptypes {
-        let files = collect_files_with_ptype(input, &ptype)?;
-        for f in files {
-            out.push((f, ptype.clone()));
+        if let Some(s) = sources
+            .iter()
+            .find(|&&s| PlaylistType::from(s).matches_path(&path))
+        {
+            found.push((path, *s));
         }
     }
-    Ok(out)
+    found.sort_by(|a, b| a.0.cmp(&b.0));
+    Ok(found)
 }
 
 // --------- M3U ------------
