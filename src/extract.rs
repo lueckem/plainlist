@@ -24,10 +24,10 @@ use crate::{
 enum ExtractSource {
     /// M3U playlist format
     M3U,
-    /// Spotify export JSON format
-    Spotify,
     /// JSON format for sharing playlists
     JSPF,
+    /// Spotify export JSON format
+    Spotify,
 }
 
 impl ExtractSource {
@@ -39,6 +39,16 @@ impl ExtractSource {
             "m3u" | "m3u8" => Some(Self::M3U),
             "jspf" => Some(Self::JSPF),
             _ => None,
+        }
+    }
+}
+
+impl From<ExtractSource> for PlaylistType {
+    fn from(value: ExtractSource) -> Self {
+        match value {
+            ExtractSource::M3U => PlaylistType::M3U,
+            ExtractSource::JSPF => PlaylistType::JSPF,
+            ExtractSource::Spotify => PlaylistType::Spotify,
         }
     }
 }

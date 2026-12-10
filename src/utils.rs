@@ -16,6 +16,8 @@ pub enum PlaylistType {
     M3U,
     /// JSON format for sharing playlists
     JSPF,
+    /// Spotify export JSON format
+    Spotify,
 }
 
 impl PlaylistType {
@@ -25,6 +27,7 @@ impl PlaylistType {
             Self::Plainlist => &["plainlist"],
             Self::M3U => &["m3u", "m3u8"],
             Self::JSPF => &["jspf"],
+            Self::Spotify => &["json"],
         }
     }
 
@@ -42,6 +45,15 @@ impl PlaylistType {
             "m3u" | "m3u8" => Some(Self::M3U),
             "jspf" => Some(Self::JSPF),
             _ => None,
+        }
+    }
+
+    /// Some types always contain exactly one playlist,
+    /// some may contain several playlists.
+    pub fn contains_single_playlist(&self) -> bool {
+        match self {
+            Self::Spotify => false,
+            _ => true,
         }
     }
 }
