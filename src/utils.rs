@@ -8,7 +8,7 @@ use anyhow::{Context, bail};
 
 use crate::track::PlainlistTrack;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Copy)]
 pub enum PlaylistType {
     /// Plainlist format (.plainlist extension)
     Plainlist,
@@ -48,8 +48,8 @@ impl PlaylistType {
         }
     }
 
-    pub fn matches_path(p: &Path) -> bool {
-        todo!()
+    pub fn matches_path(&self, p: &Path) -> bool {
+        has_extension(p, self.extensions())
     }
 
     /// Some types always contain exactly one playlist,
