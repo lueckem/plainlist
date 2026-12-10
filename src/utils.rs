@@ -8,6 +8,7 @@ use anyhow::{Context, bail};
 
 use crate::track::PlainlistTrack;
 
+#[derive(Debug, Clone)]
 pub enum PlaylistType {
     /// Plainlist format (.plainlist extension)
     Plainlist,
@@ -30,6 +31,18 @@ impl PlaylistType {
     /// Get the preferred file extension for this playlist type
     pub fn main_extension(&self) -> &str {
         self.extensions()[0]
+    }
+
+    /// Guess the playlist type from file extension
+    pub fn guess_from_path(p: &Path) -> Option<Self> {
+        let ext = p.extension()?.to_ascii_lowercase().into_string().ok()?;
+
+        match ext.as_str() {
+            "plainlist" => Some(Self::Plainlist),
+            "m3u" | "m3u8" => Some(Self::M3U),
+            "jspf" => Some(Self::JSPF),
+            _ => None,
+        }
     }
 }
 
@@ -131,7 +144,7 @@ pub fn ensure_extension(path: &Path, ptype: &PlaylistType) -> anyhow::Result<()>
 }
 
 /// Collect files with a specific playlist type from a directory
-fn collect_files_with_ptype(dir: &Path, ptype: &PlaylistType) -> anyhow::Result<Vec<PathBuf>> {
+pub fn collect_files_with_ptype(dir: &Path, ptype: &PlaylistType) -> anyhow::Result<Vec<PathBuf>> {
     let valid_extensions = ptype.extensions();
     let mut files = Vec::new();
 

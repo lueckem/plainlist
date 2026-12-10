@@ -5,7 +5,7 @@ use std::{
     sync::LazyLock,
 };
 
-use anyhow::Context;
+use anyhow::{Context, bail};
 use clap::{Args, ValueEnum};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
@@ -13,7 +13,10 @@ use tracing::{debug, info, warn};
 
 use crate::{
     track::{LocalTrack, PlainlistTrack, split_artists},
-    utils::{PlaylistType, collect_inputs_outputs, write_plainlist},
+    utils::{
+        PlaylistType, collect_files_with_ptype, collect_inputs_outputs, ensure_extension,
+        write_plainlist,
+    },
 };
 
 /// Source format for extraction
@@ -36,6 +39,24 @@ impl ExtractSource {
             "m3u" | "m3u8" => Some(Self::M3U),
             "jspf" => Some(Self::JSPF),
             _ => None,
+        }
+    }
+}
+
+struct ExtractJob {
+    /// input file
+    input: PathBuf,
+    /// output file
+    output: PathBuf,
+    /// source type
+    source: ExtractSource,
+}
+
+impl ExtractJob {
+    fn process(&self) -> anyhow::Result<()> {
+        match self.source {
+            ExtractSource::M3U => todo!(),
+            _ => todo!(),
         }
     }
 }
@@ -77,6 +98,57 @@ pub fn process_extract(args: ExtractArgs) -> anyhow::Result<()> {
         ExtractSource::Spotify => process_extract_spotify(args),
         ExtractSource::JSPF => process_extract_jspf(args),
     }
+}
+
+pub fn process_extract_new(args: ExtractArgs) -> anyhow::Result<()> {
+    // Spotify is treated separately
+    if let Some(ExtractSource::Spotify) = args.from {
+        return process_extract_spotify(args);
+    }
+
+    let inputs = discover_inputs(&args.input, args.from)?;
+    if inputs.is_empty() {
+        info!("Found nothing to extract");
+        return Ok(());
+    }
+    info!("Extracting {} playlists", inputs.len());
+
+    // idea: for each input path compute the output path
+    // -> obtain a vec of ExtractJob
+    // -> process each job
+
+    Ok(())
+}
+
+fn discover_inputs(
+    input: &Path,
+    from: Option<ExtractSource>,
+) -> anyhow::Result<Vec<(PathBuf, PlaylistType)>> {
+    // valid playlist types for the input
+    let ptypes = match from {
+        Some(ExtractSource::M3U) => vec![PlaylistType::M3U],
+        Some(ExtractSource::JSPF) => vec![PlaylistType::JSPF],
+        _ => vec![PlaylistType::M3U, PlaylistType::JSPF],
+    };
+
+    if input.is_file() {
+        for ptype in ptypes {
+            if ensure_extension(input, &ptype).is_ok() {
+                return Ok(vec![(input.to_owned(), ptype)]);
+            }
+        }
+        bail!("input has different file type than --from, or file type that can not be extracted")
+    }
+
+    // input is dir
+    let mut out = Vec::new();
+    for ptype in ptypes {
+        let files = collect_files_with_ptype(input, &ptype)?;
+        for f in files {
+            out.push((f, ptype.clone()));
+        }
+    }
+    Ok(out)
 }
 
 // --------- M3U ------------
