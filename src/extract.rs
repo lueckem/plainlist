@@ -70,22 +70,11 @@ impl TryFrom<PlaylistType> for ExtractSource {
     }
 }
 
-struct ExtractJob {
+// TODO: each reader should return a Vec<ExtractedPlainlist>
+struct ExtractedPlainlist {
     /// input file
     input: PathBuf,
-    /// output file
-    output: PathBuf,
-    /// source type
-    source: ExtractSource,
-}
-
-impl ExtractJob {
-    fn process(&self) -> anyhow::Result<()> {
-        match self.source {
-            ExtractSource::M3U => todo!(),
-            _ => todo!(),
-        }
-    }
+    tracks: Vec<PlainlistTrack>,
 }
 
 #[derive(Args)]
@@ -133,11 +122,14 @@ pub fn process_extract_new(args: ExtractArgs) -> anyhow::Result<()> {
         info!("Found nothing to extract");
         return Ok(());
     }
-    info!("Extracting {} playlists", inputs.len());
+    if args.input.is_dir() {
+        info!("Extracting from {} files", inputs.len());
+    }
 
-    // idea: for each input path compute the output path
-    // -> obtain a vec of ExtractJob
-    // -> process each job
+    // idea:
+    // - extract the plainlists from each input
+    // - plan output paths
+    // - write
 
     Ok(())
 }
