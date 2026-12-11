@@ -15,7 +15,7 @@ use crate::{
     track::{LocalTrack, PlainlistTrack, split_artists},
     utils::{
         PlaylistType, collect_files_with_ptype, collect_inputs_outputs, ensure_extension,
-        write_plainlist,
+        has_extension, write_plainlist,
     },
 };
 
@@ -239,6 +239,69 @@ fn discover_inputs(
     }
     found.sort_by(|a, b| a.0.cmp(&b.0));
     Ok(found)
+}
+
+fn plan_output_paths(
+    extr_plainlists: &[ExtractedPlainlist],
+    output: Option<&Path>,
+) -> anyhow::Result<Vec<PathBuf>> {
+    if extr_plainlists.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    // TODO: ...
+    if let Some(o) = output {
+        if o.is_dir() || extr_plainlists.len() > 1 {
+            if o.exists() && !o.is_dir() {
+                bail!("output '{}' must be a directory", o.display());
+            }
+            if has_extension(&o, &["plainlist"]) {
+                bail!(
+                    "cannot extract {} plainlists into a single file '{}'; specify a directory instead",
+                    extr_plainlists.len(),
+                    o.display()
+                );
+            }
+        }
+
+        // if o.extension().is_some() {
+        //     if extr_plainlists.len() > 1 {
+        //         bail!(
+        //             "cannot extract {} plainlists into a single file '{}'; specify a directory instead",
+        //             extr_plainlists.len(),
+        //             o.display()
+        //         );
+        //     }
+        //
+        //     if has_extension(&o, &["plainlist"]) {
+        //         if extr_plainlists.len() == 1 {
+        //             return Ok(vec![o.to_owned()]);
+        //         } else {
+        //             bail!(
+        //                 "cannot extract {} plainlists into a single file '{}'; specify a directory instead",
+        //                 extr_plainlists.len(),
+        //                 o.display()
+        //             );
+        //         }
+        //     }
+        // }
+        //
+        // if o.extension().is_some() {
+        //     bail!(
+        //         "output '{}' must have the '.plainlist' extension",
+        //         o.display()
+        //     )
+        // }
+        //
+        // if !o.is_dir() {
+        //     bail!("invalid output path '{}'", o.display());
+        // }
+    }
+
+    // if extr_plainlists.len() == 1 {
+    //     if let Some(o) = output {}
+    // }
+    todo!()
 }
 
 // --------- M3U ------------
