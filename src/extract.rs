@@ -9,7 +9,7 @@ use anyhow::{Context, bail};
 use clap::{Args, ValueEnum};
 use regex::Regex;
 use serde::{Deserialize, Serialize};
-use tracing::{debug, info, warn};
+use tracing::{debug, error, info, warn};
 
 use crate::{
     track::{LocalTrack, PlainlistTrack, split_artists},
@@ -43,6 +43,14 @@ impl ExtractSource {
             "m3u" | "m3u8" => Some(Self::M3U),
             "jspf" => Some(Self::JSPF),
             _ => None,
+        }
+    }
+
+    fn extract(&self, in_path: &Path) -> anyhow::Result<Vec<ExtractedPlainlist>> {
+        match self {
+            ExtractSource::M3U => extract_m3u_new(in_path).map(|ep| vec![ep]),
+            ExtractSource::JSPF => extract_jspf_new(in_path).map(|ep| vec![ep]),
+            ExtractSource::SpotifyExport => extract_spotify_new(in_path),
         }
     }
 }
@@ -132,10 +140,24 @@ pub fn process_extract_new(args: ExtractArgs) -> anyhow::Result<()> {
         info!("Extracting from {} files", inputs.len());
     }
 
-    // idea:
-    // - extract the plainlists from each input
+    let mut extr_plainlists = Vec::new();
+    for (in_path, extr_source) in inputs {
+        match extr_source.extract(&in_path) {
+            Ok(eps) => extr_plainlists.extend(eps),
+            Err(err) => {
+                error!("Failed to extract '{}': {:#}", in_path.display(), err);
+                continue;
+            }
+        }
+        if let Ok(eps) = extr_source.extract(&in_path) {
+            extr_plainlists.extend(eps);
+        } else {
+        }
+    }
+
+    // todo:
     // - plan output paths
-    // - write
+    // - write plainlists
 
     Ok(())
 }
