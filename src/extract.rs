@@ -379,6 +379,40 @@ fn process_extract_spotify(args: ExtractArgs) -> anyhow::Result<()> {
     Ok(())
 }
 
+fn extract_spotify_new(in_path: &Path) -> anyhow::Result<Vec<ExtractedPlainlist>> {
+    if !in_path.is_file() {
+        bail!("'{}' is not a file", in_path.display())
+    }
+    info!("Extracting '{}'", in_path.display());
+
+    let contents = fs::read_to_string(in_path)?;
+    let playlists: SpotifyPlaylists =
+        serde_json::from_str(&contents).context("failed to parse file as Spotify JSON export")?;
+    let playlists = playlists.playlists;
+    info!("Parsed {} playlists", playlists.len());
+
+    let mut extr_plainlists = Vec::with_capacity(playlists.len());
+    for (i, playlist) in playlists.iter().enumerate() {
+        println!("");
+        info!(
+            "Extracting playlist [{}/{}]: '{}'",
+            i + 1,
+            playlists.len(),
+            playlist.name
+        );
+
+        let tracks: Vec<PlainlistTrack> = playlist
+            .items
+            .iter()
+            .map(|item| item.track.clone().into())
+            .collect();
+        info!("Extracted {} tracks", tracks.len());
+
+        extr_plainlists.push(ExtractedPlainlist::new(in_path.to_owned(), tracks));
+    }
+    Ok(extr_plainlists)
+}
+
 #[derive(Serialize, Deserialize, Debug)]
 struct SpotifyPlaylists {
     playlists: Vec<SpotifyPlaylist>,
