@@ -77,6 +77,12 @@ struct ExtractedPlainlist {
     tracks: Vec<PlainlistTrack>,
 }
 
+impl ExtractedPlainlist {
+    pub fn new(input: PathBuf, tracks: Vec<PlainlistTrack>) -> Self {
+        Self { input, tracks }
+    }
+}
+
 #[derive(Args)]
 pub struct ExtractArgs {
     /// Path to the input file
@@ -221,6 +227,53 @@ fn process_extract_m3u(args: ExtractArgs) -> anyhow::Result<()> {
     }
 
     Ok(())
+}
+
+fn extract_m3u_new(in_path: &Path) -> anyhow::Result<ExtractedPlainlist> {
+    if !in_path.is_file() {
+        bail!("'{}' is not a file", in_path.display())
+    }
+    info!("Extracting '{}'", in_path.display());
+
+    // in_path is a file, so this never fails
+    let in_dir = in_path.parent().unwrap();
+
+    let content = std::fs::read_to_string(in_path)?;
+    let mut num_invalid = 0;
+    let mut tracks = Vec::new();
+    for (i, l) in content.lines().enumerate() {
+        let l = l.trim();
+
+        // skip comments and empty lines
+        if l.starts_with('#') || l.is_empty() {
+            continue;
+        }
+
+        let Ok(mut track_path) = PathBuf::from_str(l);
+        if track_path.is_relative() {
+            track_path = in_dir.join(track_path);
+        }
+
+        let lt = match LocalTrack::read_from_file(track_path) {
+            Ok(lt) => lt,
+            Err(err) => {
+                warn!("Invalid track path in line {}: {:#}", i + 1, err);
+                num_invalid += 1;
+                continue;
+            }
+        };
+        debug!("Read track at {}", lt.path.display());
+        tracks.push(lt);
+    }
+
+    info!(
+        "Extracted {}/{} tracks",
+        tracks.len(),
+        tracks.len() + num_invalid
+    );
+
+    let tracks: Vec<PlainlistTrack> = tracks.into_iter().map(Into::into).collect();
+    Ok(ExtractedPlainlist::new(in_path.to_owned(), tracks))
 }
 
 /// Extract tracks from an M3U playlist file and write associated plainlist
