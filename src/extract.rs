@@ -78,16 +78,40 @@ impl TryFrom<PlaylistType> for ExtractSource {
     }
 }
 
-// TODO: each reader should return a Vec<ExtractedPlainlist>
 struct ExtractedPlainlist {
-    /// input file
-    input: PathBuf,
+    input_file: PathBuf, // must point to a file
     tracks: Vec<PlainlistTrack>,
+    name: Option<String>,
 }
 
 impl ExtractedPlainlist {
-    pub fn new(input: PathBuf, tracks: Vec<PlainlistTrack>) -> Self {
-        Self { input, tracks }
+    fn new(input_file: PathBuf, tracks: Vec<PlainlistTrack>) -> Self {
+        Self {
+            input_file,
+            tracks,
+            name: None,
+        }
+    }
+
+    fn new_with_name(input_file: PathBuf, tracks: Vec<PlainlistTrack>, name: String) -> Self {
+        Self {
+            input_file,
+            tracks,
+            name: Some(name),
+        }
+    }
+
+    /// name of the plainlist for the output file
+    fn name(&self) -> String {
+        if let Some(n) = &self.name {
+            n.to_owned()
+        } else {
+            self.input_file
+                .file_stem()
+                .unwrap()
+                .to_string_lossy()
+                .into_owned()
+        }
     }
 }
 
@@ -131,6 +155,7 @@ pub fn process_extract(args: ExtractArgs) -> anyhow::Result<()> {
 }
 
 pub fn process_extract_new(args: ExtractArgs) -> anyhow::Result<()> {
+    // collect inputs
     let inputs = discover_inputs(&args.input, args.from)?;
     if inputs.is_empty() {
         info!("Found nothing to extract");
@@ -140,6 +165,7 @@ pub fn process_extract_new(args: ExtractArgs) -> anyhow::Result<()> {
         info!("Extracting from {} files", inputs.len());
     }
 
+    // extract plainlists from inputs
     let mut extr_plainlists = Vec::new();
     for (in_path, extr_source) in inputs {
         match extr_source.extract(&in_path) {
@@ -155,9 +181,11 @@ pub fn process_extract_new(args: ExtractArgs) -> anyhow::Result<()> {
         }
     }
 
-    // todo:
-    // - plan output paths
-    // - write plainlists
+    // plan output paths
+    todo!();
+
+    // write plainlists
+    todo!();
 
     Ok(())
 }
@@ -430,7 +458,11 @@ fn extract_spotify_new(in_path: &Path) -> anyhow::Result<Vec<ExtractedPlainlist>
             .collect();
         info!("Extracted {} tracks", tracks.len());
 
-        extr_plainlists.push(ExtractedPlainlist::new(in_path.to_owned(), tracks));
+        extr_plainlists.push(ExtractedPlainlist::new_with_name(
+            in_path.to_owned(),
+            tracks,
+            playlist.name.clone(),
+        ));
     }
     Ok(extr_plainlists)
 }
