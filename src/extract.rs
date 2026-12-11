@@ -459,6 +459,27 @@ fn process_extract_jspf(args: ExtractArgs) -> anyhow::Result<()> {
     Ok(())
 }
 
+fn extract_jspf_new(in_path: &Path) -> anyhow::Result<ExtractedPlainlist> {
+    if !in_path.is_file() {
+        bail!("'{}' is not a file", in_path.display())
+    }
+    info!("Extracting '{}'", in_path.display());
+
+    let contents = fs::read_to_string(in_path)?;
+    let jspf_file: JSPFPFile =
+        serde_json::from_str(&contents).context("failed to parse JSPF file")?;
+    let playlist = &jspf_file.playlist;
+
+    let tracks: Vec<PlainlistTrack> = playlist
+        .track
+        .iter()
+        .map(|item| item.clone().into())
+        .collect();
+    info!("Extracted {} tracks", tracks.len());
+
+    Ok(ExtractedPlainlist::new(in_path.to_owned(), tracks))
+}
+
 #[derive(Serialize, Deserialize, Debug)]
 struct JSPFPFile {
     playlist: JSPFPlaylist,
