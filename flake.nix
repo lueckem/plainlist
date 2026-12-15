@@ -22,6 +22,13 @@
           rustc
           cargo
           cargo-dist
+          ffmpeg
+
+          (python314.withPackages (
+            python-pkgs: with python-pkgs; [
+              mutagen
+            ]
+          ))
         ];
       };
 
