@@ -5,6 +5,9 @@
 ### Features
 - `extract` command: added support for JSPF format
 
+### Fixes
+- fixed bug related to parsing the 'artist' tag when 'artists' is not set
+
 
 ## 0.2.0 (2026-11-26)
 

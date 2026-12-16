@@ -205,25 +205,35 @@ fn read_tagged_file(path: &Path) -> anyhow::Result<TaggedFile> {
 /// Tries TrackArtists -> TrackArtist -> AlbumArtists -> AlbumArtist,
 /// returning the first non-empty result.
 fn read_artists(tag: &Tag) -> Option<Vec<String>> {
-    read_multi(tag, ItemKey::TrackArtists)
-        .or_else(|| read_single(tag, ItemKey::TrackArtist))
-        .or_else(|| read_multi(tag, ItemKey::AlbumArtists))
-        .or_else(|| read_single(tag, ItemKey::AlbumArtist))
+    read_artist_tag(tag, ItemKey::TrackArtists, false)
+        .or_else(|| read_artist_tag(tag, ItemKey::TrackArtist, true))
+        .or_else(|| read_artist_tag(tag, ItemKey::AlbumArtists, false))
+        .or_else(|| read_artist_tag(tag, ItemKey::AlbumArtist, true))
 }
 
-fn read_multi(tag: &Tag, key: ItemKey) -> Option<Vec<String>> {
+/// Read the artist information associated to the key.
+///
+/// Returns None if the key is not in the tag;
+/// otherwise returns all items with the key.
+/// If there is exactly one item and `try_splitting=true`,
+/// attempts to split the item into multiple artists by common separators.
+fn read_artist_tag(tag: &Tag, key: ItemKey, try_splitting: bool) -> Option<Vec<String>> {
     let artists: Vec<String> = tag
         .get_strings(key)
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .map(str::to_string)
         .collect();
-    (!artists.is_empty()).then_some(artists)
-}
 
-fn read_single(tag: &Tag, key: ItemKey) -> Option<Vec<String>> {
-    let artist = tag.get_string(key)?.trim();
-    (!artist.is_empty()).then(|| split_artists(artist))
+    if artists.is_empty() {
+        return None;
+    }
+
+    if artists.len() == 1 && try_splitting {
+        Some(split_artists(&artists[0]))
+    } else {
+        Some(artists)
+    }
 }
 
 /// Split an artist string into individual artists by separators
