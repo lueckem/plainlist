@@ -29,9 +29,10 @@ unicode-normalization = "0.1.25"
 walkdir = "2.5.0"
 
 [dev-dependencies]
-rstest = "0.29.1"
+rstest = "0.29"
 assert_cmd = "2"
 assert_fs = "1"
+predicates = "3"
 
 # The profile that 'dist' will build with
 [profile.dist]
