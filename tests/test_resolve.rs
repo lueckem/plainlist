@@ -414,4 +414,25 @@ fn resolve_dir_output_dir_err_exists_not_dir() -> anyhow::Result<()> {
     Ok(())
 }
 
-// TODO: test: portable
+/// `plainlist resolve --portable --library Music1 desert_vibes.plainlist`
+#[test]
+fn resolve_portable() -> anyhow::Result<()> {
+    let (dir, fixtures) = setup_test()?;
+    dir.child("desert_vibes.plainlist")
+        .write_file(&fixtures.plainlist("desert_vibes.plainlist"))?;
+    dir.child("Music1")
+        .copy_from(fixtures.library("Music1"), &["*.flac", "*.mp3"])?;
+
+    let mut c = Command::cargo_bin("plainlist")?;
+    c.current_dir(dir.path()).arg("resolve");
+    c.arg("--portable");
+    c.arg("--library").arg("Music1");
+    c.arg("desert_vibes.plainlist");
+    c.assert().success();
+
+    dir.child("desert_vibes.m3u")
+        .assert(predicate::path::eq_file(fixtures.m3u("desert_vibes.m3u")));
+
+    dir.close()?;
+    Ok(())
+}
