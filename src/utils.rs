@@ -63,10 +63,10 @@ pub fn collect_inputs_outputs(
             Some(o) => {
                 if o.is_dir() {
                     o.join(input.file_stem().unwrap()).with_extension(out_ext)
-                } else if o.extension().is_none() {
-                    o.with_extension(out_ext)
                 } else {
-                    ensure_extension(&o, out_type).context("wrong output file extension")?;
+                    ensure_extension(&o, out_type).context(
+                        "output must have correct file extension or point to existing directory",
+                    )?;
                     o
                 }
             }
