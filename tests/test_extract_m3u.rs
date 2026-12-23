@@ -5,15 +5,12 @@ use assert_cmd::Command;
 use assert_fs::prelude::*;
 use predicates::prelude::*;
 
-// TODO: can I parametrize these tests over [".m3u", ".jspf", ...]
-// (all formats that contain exactly one playlist)
-
 /// `plainlist extract --from m3u desert_vibes.m3u`
 #[test]
 fn extract_m3u_file_1() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
-    let m3u_absolute = fixtures.read_m3u_absolute("desert_vibes")?;
-    dir.child("desert_vibes.m3u").write_str(&m3u_absolute)?;
+    dir.child("desert_vibes.m3u")
+        .write_str(&fixtures.read_m3u_absolute("desert_vibes")?)?;
 
     let mut c = Command::cargo_bin("plainlist")?;
     c.current_dir(dir.path()).arg("extract");
@@ -36,10 +33,9 @@ fn extract_m3u_file_2() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
     let playlists_dir = dir.child("playlists");
     playlists_dir.create_dir_all()?;
-    let m3u_absolute = fixtures.read_m3u_absolute("desert_vibes")?;
     playlists_dir
         .child("desert_vibes.m3u")
-        .write_str(&m3u_absolute)?;
+        .write_str(&fixtures.read_m3u_absolute("desert_vibes")?)?;
 
     let mut c = Command::cargo_bin("plainlist")?;
     c.current_dir(dir.path()).arg("extract");
@@ -61,8 +57,8 @@ fn extract_m3u_file_2() -> anyhow::Result<()> {
 #[test]
 fn extract_m3u_file_autodetect() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
-    let m3u_absolute = fixtures.read_m3u_absolute("desert_vibes")?;
-    dir.child("desert_vibes.m3u").write_str(&m3u_absolute)?;
+    dir.child("desert_vibes.m3u")
+        .write_str(&fixtures.read_m3u_absolute("desert_vibes")?)?;
 
     let mut c = Command::cargo_bin("plainlist")?;
     c.current_dir(dir.path()).arg("extract");
@@ -82,8 +78,8 @@ fn extract_m3u_file_autodetect() -> anyhow::Result<()> {
 #[test]
 fn extract_m3u_file_err_input_file_ext() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
-    let m3u_absolute = fixtures.read_m3u_absolute("desert_vibes")?;
-    dir.child("desert_vibes.txt").write_str(&m3u_absolute)?;
+    dir.child("desert_vibes.txt")
+        .write_str(&fixtures.read_m3u_absolute("desert_vibes")?)?;
 
     let mut c = Command::cargo_bin("plainlist")?;
     c.current_dir(dir.path()).arg("extract");
@@ -99,8 +95,8 @@ fn extract_m3u_file_err_input_file_ext() -> anyhow::Result<()> {
 #[test]
 fn extract_m3u_file_output_file_1() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
-    let m3u_absolute = fixtures.read_m3u_absolute("desert_vibes")?;
-    dir.child("desert_vibes.m3u").write_str(&m3u_absolute)?;
+    dir.child("desert_vibes.m3u")
+        .write_str(&fixtures.read_m3u_absolute("desert_vibes")?)?;
 
     let mut c = Command::cargo_bin("plainlist")?;
     c.current_dir(dir.path()).arg("extract");
@@ -121,8 +117,8 @@ fn extract_m3u_file_output_file_1() -> anyhow::Result<()> {
 #[test]
 fn extract_m3u_file_output_file_2() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
-    let m3u_absolute = fixtures.read_m3u_absolute("desert_vibes")?;
-    dir.child("desert_vibes.m3u").write_str(&m3u_absolute)?;
+    dir.child("desert_vibes.m3u")
+        .write_str(&fixtures.read_m3u_absolute("desert_vibes")?)?;
     let plainlists_dir = dir.child("plainlists");
     plainlists_dir.create_dir_all()?;
 
@@ -146,8 +142,8 @@ fn extract_m3u_file_output_file_2() -> anyhow::Result<()> {
 #[test]
 fn extract_m3u_file_output_file_err_file_ext() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
-    let m3u_absolute = fixtures.read_m3u_absolute("desert_vibes")?;
-    dir.child("desert_vibes.m3u").write_str(&m3u_absolute)?;
+    dir.child("desert_vibes.m3u")
+        .write_str(&fixtures.read_m3u_absolute("desert_vibes")?)?;
 
     let mut c = Command::cargo_bin("plainlist")?;
     c.current_dir(dir.path()).arg("extract");
@@ -163,8 +159,8 @@ fn extract_m3u_file_output_file_err_file_ext() -> anyhow::Result<()> {
 #[test]
 fn extract_m3u_file_output_file_err_dir_not_exist() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
-    let m3u_absolute = fixtures.read_m3u_absolute("desert_vibes")?;
-    dir.child("desert_vibes.m3u").write_str(&m3u_absolute)?;
+    dir.child("desert_vibes.m3u")
+        .write_str(&fixtures.read_m3u_absolute("desert_vibes")?)?;
 
     let mut c = Command::cargo_bin("plainlist")?;
     c.current_dir(dir.path()).arg("extract");
@@ -180,8 +176,8 @@ fn extract_m3u_file_output_file_err_dir_not_exist() -> anyhow::Result<()> {
 #[test]
 fn extract_m3u_file_output_dir() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
-    let m3u_absolute = fixtures.read_m3u_absolute("desert_vibes")?;
-    dir.child("desert_vibes.m3u").write_str(&m3u_absolute)?;
+    dir.child("desert_vibes.m3u")
+        .write_str(&fixtures.read_m3u_absolute("desert_vibes")?)?;
     let plainlists_dir = dir.child("plainlists");
     plainlists_dir.create_dir_all()?;
 
@@ -205,8 +201,8 @@ fn extract_m3u_file_output_dir() -> anyhow::Result<()> {
 #[test]
 fn extract_m3u_file_output_dir_err_dir_not_exist() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
-    let m3u_absolute = fixtures.read_m3u_absolute("desert_vibes")?;
-    dir.child("desert_vibes.m3u").write_str(&m3u_absolute)?;
+    dir.child("desert_vibes.m3u")
+        .write_str(&fixtures.read_m3u_absolute("desert_vibes")?)?;
 
     let mut c = Command::cargo_bin("plainlist")?;
     c.current_dir(dir.path()).arg("extract");
