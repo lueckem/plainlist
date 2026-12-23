@@ -3,7 +3,6 @@ name = "plainlist"
 authors = ["Marvin Lücke"]
 description = "Manage music playlists in a plain text format"
 readme = "README.md"
-homepage = "https://github.com/lueckem/plainlist"
 repository = "https://github.com/lueckem/plainlist"
 categories = ["command-line-utilities", "multimedia", "multimedia::audio"]
 keywords = ["audio", "playlist", "metadata"]
