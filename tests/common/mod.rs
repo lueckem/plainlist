@@ -28,6 +28,10 @@ impl Fixtures {
         self.root.join("m3u").join(name).with_extension("m3u")
     }
 
+    pub fn jspf(&self, name: &str) -> PathBuf {
+        self.root.join("jspf").join(name).with_extension("jspf")
+    }
+
     /// Read m3u file from fixtures and convert to absolute paths.
     ///
     /// The m3u fixtures contain relative paths '{library_dir}/...'.

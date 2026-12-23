@@ -1,0 +1,42 @@
+{
+  "playlist" : {
+    "title" : "Desert Vibes",
+    "track" : [
+      {
+        "title"   : "Desert Power",
+        "creator" : "Paul; Duke L",
+        "album"   : "Voice from the Outer World"
+      },
+      {
+        "title"   : "Bloodlines in the Sand",
+        "creator" : "Lady J",
+        "album"   : "The Other Memory"
+      },
+      {
+        "title"   : "Stil Suit Up",
+        "creator" : "Stil",
+        "album"   : "Don't stop Believin'"
+      },
+      {
+        "title"   : "Enter Sandmouse",
+        "creator" : "Paul",
+        "album"   : "Voice from the Outer World"
+      },
+      {
+        "title"   : "Water of Life",
+        "creator" : "Lady J; Paul",
+        "album"   : "The Other Memory"
+      },
+      {
+        "title"   : "Don't stop Believin'",
+        "creator" : "Stil",
+        "album"   : "Don't stop Believin'"
+      },
+      {
+        "title"   : "Sandwalking on Sunshine",
+        "creator" : "Paul feat. Chani",
+        "album"   : "Voice from the Outer World"
+      }
+    ]
+  }
+}
