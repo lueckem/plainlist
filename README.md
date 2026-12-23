@@ -20,12 +20,12 @@ that can then be read by any music player.
 
 ## Format specification
 
+- Each file contains one playlist; the file extension is `.plainlist`
 - Each line contains one track (except comment lines starting with `#` and empty lines)
 - Track format: `artist -- title` (including spaces around the separator `--`)
 - Multiple artists separated by `; `, ` feat. `, or ` / ` (including spaces), for example
   - `artist1 feat. artist2; artist 3 -- title`
   - `AC/DC / artist2 -- title`
-- The file extension is `.plainlist`
 
 ## Usage
 
