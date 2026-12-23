@@ -10,7 +10,7 @@ use predicates::prelude::*;
 fn resolve_file_1() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
     dir.child("desert_vibes.plainlist")
-        .write_file(&fixtures.plainlist("desert_vibes.plainlist"))?;
+        .write_file(&fixtures.plainlist("desert_vibes"))?;
 
     let mut c = Command::cargo_bin("plainlist")?;
     c.current_dir(dir.path()).arg("resolve");
@@ -19,7 +19,7 @@ fn resolve_file_1() -> anyhow::Result<()> {
     c.assert().success();
 
     dir.child("desert_vibes.m3u").assert(predicate::str::diff(
-        fixtures.read_m3u_absolute("desert_vibes.m3u")?,
+        fixtures.read_m3u_absolute("desert_vibes")?,
     ));
 
     dir.close()?;
@@ -34,7 +34,7 @@ fn resolve_file_2() -> anyhow::Result<()> {
     playlists_dir.create_dir_all()?;
     playlists_dir
         .child("desert_vibes.plainlist")
-        .write_file(&fixtures.plainlist("desert_vibes.plainlist"))?;
+        .write_file(&fixtures.plainlist("desert_vibes"))?;
 
     let mut c = Command::cargo_bin("plainlist")?;
     c.current_dir(dir.path()).arg("resolve");
@@ -45,7 +45,7 @@ fn resolve_file_2() -> anyhow::Result<()> {
     playlists_dir
         .child("desert_vibes.m3u")
         .assert(predicate::str::diff(
-            fixtures.read_m3u_absolute("desert_vibes.m3u")?,
+            fixtures.read_m3u_absolute("desert_vibes")?,
         ));
 
     dir.close()?;
@@ -57,7 +57,7 @@ fn resolve_file_2() -> anyhow::Result<()> {
 fn resolve_file_err_input_file_ext() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
     dir.child("desert_vibes.txt")
-        .write_file(&fixtures.plainlist("desert_vibes.plainlist"))?;
+        .write_file(&fixtures.plainlist("desert_vibes"))?;
 
     let mut c = Command::cargo_bin("plainlist")?;
     c.current_dir(dir.path()).arg("resolve");
@@ -74,7 +74,7 @@ fn resolve_file_err_input_file_ext() -> anyhow::Result<()> {
 fn resolve_file_output_file_1() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
     dir.child("desert_vibes.plainlist")
-        .write_file(&fixtures.plainlist("desert_vibes.plainlist"))?;
+        .write_file(&fixtures.plainlist("desert_vibes"))?;
 
     let mut c = Command::cargo_bin("plainlist")?;
     c.current_dir(dir.path()).arg("resolve");
@@ -84,7 +84,7 @@ fn resolve_file_output_file_1() -> anyhow::Result<()> {
     c.assert().success();
 
     dir.child("vibes.m3u").assert(predicate::str::diff(
-        fixtures.read_m3u_absolute("desert_vibes.m3u")?,
+        fixtures.read_m3u_absolute("desert_vibes")?,
     ));
 
     dir.close()?;
@@ -96,7 +96,7 @@ fn resolve_file_output_file_1() -> anyhow::Result<()> {
 fn resolve_file_output_file_2() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
     dir.child("desert_vibes.plainlist")
-        .write_file(&fixtures.plainlist("desert_vibes.plainlist"))?;
+        .write_file(&fixtures.plainlist("desert_vibes"))?;
     let playlists_dir = dir.child("playlists");
     playlists_dir.create_dir_all()?;
 
@@ -110,7 +110,7 @@ fn resolve_file_output_file_2() -> anyhow::Result<()> {
     playlists_dir
         .child("vibes.m3u")
         .assert(predicate::str::diff(
-            fixtures.read_m3u_absolute("desert_vibes.m3u")?,
+            fixtures.read_m3u_absolute("desert_vibes")?,
         ));
 
     dir.close()?;
@@ -122,7 +122,7 @@ fn resolve_file_output_file_2() -> anyhow::Result<()> {
 fn resolve_file_output_file_err_file_ext() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
     dir.child("desert_vibes.plainlist")
-        .write_file(&fixtures.plainlist("desert_vibes.plainlist"))?;
+        .write_file(&fixtures.plainlist("desert_vibes"))?;
 
     // wrong output file extension
     // -> errors
@@ -142,7 +142,7 @@ fn resolve_file_output_file_err_file_ext() -> anyhow::Result<()> {
 fn resolve_file_output_file_err_dir_not_exist() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
     dir.child("desert_vibes.plainlist")
-        .write_file(&fixtures.plainlist("desert_vibes.plainlist"))?;
+        .write_file(&fixtures.plainlist("desert_vibes"))?;
 
     // the directory `playlists` does not exists
     // -> errors
@@ -162,7 +162,7 @@ fn resolve_file_output_file_err_dir_not_exist() -> anyhow::Result<()> {
 fn resolve_file_output_dir() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
     dir.child("desert_vibes.plainlist")
-        .write_file(&fixtures.plainlist("desert_vibes.plainlist"))?;
+        .write_file(&fixtures.plainlist("desert_vibes"))?;
     let playlists_dir = dir.child("playlists");
     playlists_dir.create_dir_all()?;
 
@@ -176,7 +176,7 @@ fn resolve_file_output_dir() -> anyhow::Result<()> {
     playlists_dir
         .child("desert_vibes.m3u")
         .assert(predicate::str::diff(
-            fixtures.read_m3u_absolute("desert_vibes.m3u")?,
+            fixtures.read_m3u_absolute("desert_vibes")?,
         ));
 
     dir.close()?;
@@ -188,7 +188,7 @@ fn resolve_file_output_dir() -> anyhow::Result<()> {
 fn resolve_file_output_dir_err_dir_not_exist() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
     dir.child("desert_vibes.plainlist")
-        .write_file(&fixtures.plainlist("desert_vibes.plainlist"))?;
+        .write_file(&fixtures.plainlist("desert_vibes"))?;
 
     // the directory `playlists` does not exists
     // -> errors
@@ -213,10 +213,10 @@ fn resolve_dir_1() -> anyhow::Result<()> {
 
     input_dir
         .child("desert_vibes.plainlist")
-        .write_file(&fixtures.plainlist("desert_vibes.plainlist"))?;
+        .write_file(&fixtures.plainlist("desert_vibes"))?;
     input_dir
         .child("believin.plainlist")
-        .write_file(&fixtures.plainlist("believin.plainlist"))?;
+        .write_file(&fixtures.plainlist("believin"))?;
 
     let mut c = Command::cargo_bin("plainlist")?;
     c.current_dir(dir.path()).arg("resolve");
@@ -227,10 +227,10 @@ fn resolve_dir_1() -> anyhow::Result<()> {
     input_dir
         .child("desert_vibes.m3u")
         .assert(predicate::str::diff(
-            fixtures.read_m3u_absolute("desert_vibes.m3u")?,
+            fixtures.read_m3u_absolute("desert_vibes")?,
         ));
     input_dir.child("believin.m3u").assert(predicate::str::diff(
-        fixtures.read_m3u_absolute("believin.m3u")?,
+        fixtures.read_m3u_absolute("believin")?,
     ));
 
     dir.close()?;
@@ -249,10 +249,10 @@ fn resolve_dir_2() -> anyhow::Result<()> {
 
     input_dir
         .child("desert_vibes.plainlist")
-        .write_file(&fixtures.plainlist("desert_vibes.plainlist"))?;
+        .write_file(&fixtures.plainlist("desert_vibes"))?;
     input_dir
         .child("believin.plainlist")
-        .write_file(&fixtures.plainlist("believin.plainlist"))?;
+        .write_file(&fixtures.plainlist("believin"))?;
 
     let mut c = Command::cargo_bin("plainlist")?;
     c.current_dir(dir.path()).arg("resolve");
@@ -263,10 +263,10 @@ fn resolve_dir_2() -> anyhow::Result<()> {
     input_dir
         .child("desert_vibes.m3u")
         .assert(predicate::str::diff(
-            fixtures.read_m3u_absolute("desert_vibes.m3u")?,
+            fixtures.read_m3u_absolute("desert_vibes")?,
         ));
     input_dir.child("believin.m3u").assert(predicate::str::diff(
-        fixtures.read_m3u_absolute("believin.m3u")?,
+        fixtures.read_m3u_absolute("believin")?,
     ));
 
     dir.close()?;
@@ -283,10 +283,10 @@ fn resolve_dir_output_dir_1() -> anyhow::Result<()> {
 
     input_dir
         .child("desert_vibes.plainlist")
-        .write_file(&fixtures.plainlist("desert_vibes.plainlist"))?;
+        .write_file(&fixtures.plainlist("desert_vibes"))?;
     input_dir
         .child("believin.plainlist")
-        .write_file(&fixtures.plainlist("believin.plainlist"))?;
+        .write_file(&fixtures.plainlist("believin"))?;
 
     let mut c = Command::cargo_bin("plainlist")?;
     c.current_dir(dir.path()).arg("resolve");
@@ -299,12 +299,12 @@ fn resolve_dir_output_dir_1() -> anyhow::Result<()> {
     output_dir
         .child("desert_vibes.m3u")
         .assert(predicate::str::diff(
-            fixtures.read_m3u_absolute("desert_vibes.m3u")?,
+            fixtures.read_m3u_absolute("desert_vibes")?,
         ));
     output_dir
         .child("believin.m3u")
         .assert(predicate::str::diff(
-            fixtures.read_m3u_absolute("believin.m3u")?,
+            fixtures.read_m3u_absolute("believin")?,
         ));
 
     dir.close()?;
@@ -320,10 +320,10 @@ fn resolve_dir_output_dir_2() -> anyhow::Result<()> {
 
     input_dir
         .child("desert_vibes.plainlist")
-        .write_file(&fixtures.plainlist("desert_vibes.plainlist"))?;
+        .write_file(&fixtures.plainlist("desert_vibes"))?;
     input_dir
         .child("believin.plainlist")
-        .write_file(&fixtures.plainlist("believin.plainlist"))?;
+        .write_file(&fixtures.plainlist("believin"))?;
 
     let mut c = Command::cargo_bin("plainlist")?;
     c.current_dir(dir.path()).arg("resolve");
@@ -336,12 +336,12 @@ fn resolve_dir_output_dir_2() -> anyhow::Result<()> {
     output_dir
         .child("desert_vibes.m3u")
         .assert(predicate::str::diff(
-            fixtures.read_m3u_absolute("desert_vibes.m3u")?,
+            fixtures.read_m3u_absolute("desert_vibes")?,
         ));
     output_dir
         .child("believin.m3u")
         .assert(predicate::str::diff(
-            fixtures.read_m3u_absolute("believin.m3u")?,
+            fixtures.read_m3u_absolute("believin")?,
         ));
 
     dir.close()?;
@@ -357,10 +357,10 @@ fn resolve_dir_output_dir_3() -> anyhow::Result<()> {
 
     input_dir
         .child("desert_vibes.plainlist")
-        .write_file(&fixtures.plainlist("desert_vibes.plainlist"))?;
+        .write_file(&fixtures.plainlist("desert_vibes"))?;
     input_dir
         .child("believin.plainlist")
-        .write_file(&fixtures.plainlist("believin.plainlist"))?;
+        .write_file(&fixtures.plainlist("believin"))?;
 
     let mut c = Command::cargo_bin("plainlist")?;
     c.current_dir(dir.path()).arg("resolve");
@@ -374,12 +374,12 @@ fn resolve_dir_output_dir_3() -> anyhow::Result<()> {
     output_dir
         .child("desert_vibes.m3u")
         .assert(predicate::str::diff(
-            fixtures.read_m3u_absolute("desert_vibes.m3u")?,
+            fixtures.read_m3u_absolute("desert_vibes")?,
         ));
     output_dir
         .child("believin.m3u")
         .assert(predicate::str::diff(
-            fixtures.read_m3u_absolute("believin.m3u")?,
+            fixtures.read_m3u_absolute("believin")?,
         ));
 
     dir.close()?;
@@ -396,10 +396,10 @@ fn resolve_dir_output_dir_err_exists_not_dir() -> anyhow::Result<()> {
 
     input_dir
         .child("desert_vibes.plainlist")
-        .write_file(&fixtures.plainlist("desert_vibes.plainlist"))?;
+        .write_file(&fixtures.plainlist("desert_vibes"))?;
     input_dir
         .child("believin.plainlist")
-        .write_file(&fixtures.plainlist("believin.plainlist"))?;
+        .write_file(&fixtures.plainlist("believin"))?;
 
     // `playlists` already exists and is a file
     // -> errors
@@ -419,7 +419,7 @@ fn resolve_dir_output_dir_err_exists_not_dir() -> anyhow::Result<()> {
 fn resolve_portable() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
     dir.child("desert_vibes.plainlist")
-        .write_file(&fixtures.plainlist("desert_vibes.plainlist"))?;
+        .write_file(&fixtures.plainlist("desert_vibes"))?;
     dir.child("Music1")
         .copy_from(fixtures.library("Music1"), &["*.flac", "*.mp3"])?;
 
@@ -431,7 +431,7 @@ fn resolve_portable() -> anyhow::Result<()> {
     c.assert().success();
 
     dir.child("desert_vibes.m3u")
-        .assert(predicate::path::eq_file(fixtures.m3u("desert_vibes.m3u")));
+        .assert(predicate::path::eq_file(fixtures.m3u("desert_vibes")));
 
     dir.close()?;
     Ok(())

@@ -18,11 +18,14 @@ impl Fixtures {
     }
 
     pub fn plainlist(&self, name: &str) -> PathBuf {
-        self.root.join("plainlists").join(name)
+        self.root
+            .join("plainlists")
+            .join(name)
+            .with_extension("plainlist")
     }
 
     pub fn m3u(&self, name: &str) -> PathBuf {
-        self.root.join("m3u").join(name)
+        self.root.join("m3u").join(name).with_extension("m3u")
     }
 
     /// Read m3u file from fixtures and convert to absolute paths.
