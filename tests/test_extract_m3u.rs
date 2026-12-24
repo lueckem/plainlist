@@ -55,7 +55,7 @@ fn extract_m3u_file_2() -> anyhow::Result<()> {
 
 /// `plainlist extract desert_vibes.m3u`
 #[test]
-fn extract_m3u_file_autodetect() -> anyhow::Result<()> {
+fn extract_m3u_file_autodetect_1() -> anyhow::Result<()> {
     let (dir, fixtures) = setup_test()?;
     dir.child("desert_vibes.m3u")
         .write_str(&fixtures.read_m3u_absolute("desert_vibes")?)?;
@@ -63,6 +63,27 @@ fn extract_m3u_file_autodetect() -> anyhow::Result<()> {
     let mut c = Command::cargo_bin("plainlist")?;
     c.current_dir(dir.path()).arg("extract");
     c.arg("desert_vibes.m3u");
+    c.assert().success();
+
+    dir.child("desert_vibes.plainlist")
+        .assert(predicate::path::eq_file(
+            fixtures.plainlist("desert_vibes_standard"),
+        ));
+
+    dir.close()?;
+    Ok(())
+}
+
+/// `plainlist extract desert_vibes.m3u8`
+#[test]
+fn extract_m3u_file_autodetect_2() -> anyhow::Result<()> {
+    let (dir, fixtures) = setup_test()?;
+    dir.child("desert_vibes.m3u8")
+        .write_str(&fixtures.read_m3u_absolute("desert_vibes")?)?;
+
+    let mut c = Command::cargo_bin("plainlist")?;
+    c.current_dir(dir.path()).arg("extract");
+    c.arg("desert_vibes.m3u8");
     c.assert().success();
 
     dir.child("desert_vibes.plainlist")
@@ -130,6 +151,28 @@ fn extract_m3u_file_output_file_2() -> anyhow::Result<()> {
 
     plainlists_dir
         .child("vibes.plainlist")
+        .assert(predicate::path::eq_file(
+            fixtures.plainlist("desert_vibes_standard"),
+        ));
+
+    dir.close()?;
+    Ok(())
+}
+
+/// `plainlist extract -o vibes.plainlist desert_vibes.m3u8`
+#[test]
+fn extract_m3u_file_output_file_3() -> anyhow::Result<()> {
+    let (dir, fixtures) = setup_test()?;
+    dir.child("desert_vibes.m3u8")
+        .write_str(&fixtures.read_m3u_absolute("desert_vibes")?)?;
+
+    let mut c = Command::cargo_bin("plainlist")?;
+    c.current_dir(dir.path()).arg("extract");
+    c.arg("-o").arg("vibes.plainlist");
+    c.arg("desert_vibes.m3u8");
+    c.assert().success();
+
+    dir.child("vibes.plainlist")
         .assert(predicate::path::eq_file(
             fixtures.plainlist("desert_vibes_standard"),
         ));
