@@ -80,22 +80,30 @@ impl TryFrom<PlaylistType> for ExtractSource {
 
 struct ExtractedPlainlist {
     input_file: PathBuf, // must point to a file
+    source: ExtractSource,
     tracks: Vec<PlainlistTrack>,
     name: Option<String>,
 }
 
 impl ExtractedPlainlist {
-    fn new(input_file: PathBuf, tracks: Vec<PlainlistTrack>) -> Self {
+    fn new(input_file: PathBuf, source: ExtractSource, tracks: Vec<PlainlistTrack>) -> Self {
         Self {
             input_file,
+            source,
             tracks,
             name: None,
         }
     }
 
-    fn new_with_name(input_file: PathBuf, tracks: Vec<PlainlistTrack>, name: String) -> Self {
+    fn new_with_name(
+        input_file: PathBuf,
+        source: ExtractSource,
+        tracks: Vec<PlainlistTrack>,
+        name: String,
+    ) -> Self {
         Self {
             input_file,
+            source,
             tracks,
             name: Some(name),
         }
@@ -244,25 +252,46 @@ fn discover_inputs(
 fn plan_output_paths(
     extr_plainlists: &[ExtractedPlainlist],
     output: Option<&Path>,
+    input_is_file: bool,
 ) -> anyhow::Result<Vec<PathBuf>> {
     if extr_plainlists.is_empty() {
         return Ok(Vec::new());
     }
 
-    // TODO: ...
     if let Some(o) = output {
-        if o.is_dir() || extr_plainlists.len() > 1 {
-            if o.exists() && !o.is_dir() {
-                bail!("output '{}' must be a directory", o.display());
+        if input_is_file {
+            let ptype: PlaylistType = extr_plainlists[0].source.into();
+            if ptype.contains_single_playlist() {
+                let name = extr_plainlists[0].name();
+                if o.is_dir() {
+                    return Ok(vec![o.join(&name).with_added_extension("plainlist")]);
+                }
+
+                if ptype.matches_path(o) {
+                    if !o.parent().unwrap().is_dir() {
+                        bail!("directory does not exist");
+                    }
+                    return Ok(vec![o.to_owned()]);
+                } else {
+                    bail!("wrong file extension or directory does not exist")
+                }
             }
-            if has_extension(&o, &["plainlist"]) {
-                bail!(
-                    "cannot extract {} plainlists into a single file '{}'; specify a directory instead",
-                    extr_plainlists.len(),
-                    o.display()
-                );
-            }
+            // TODO: ...
         }
+        // TODO: ...
+
+        // if o.is_dir() || extr_plainlists.len() > 1 {
+        //     if o.exists() && !o.is_dir() {
+        //         bail!("output '{}' must be a directory", o.display());
+        //     }
+        //     if has_extension(&o, &["plainlist"]) {
+        //         bail!(
+        //             "cannot extract {} plainlists into a single file '{}'; specify a directory instead",
+        //             extr_plainlists.len(),
+        //             o.display()
+        //         );
+        //     }
+        // }
 
         // if o.extension().is_some() {
         //     if extr_plainlists.len() > 1 {
@@ -386,7 +415,11 @@ fn extract_m3u_new(in_path: &Path) -> anyhow::Result<ExtractedPlainlist> {
     );
 
     let tracks: Vec<PlainlistTrack> = tracks.into_iter().map(Into::into).collect();
-    Ok(ExtractedPlainlist::new(in_path.to_owned(), tracks))
+    Ok(ExtractedPlainlist::new(
+        in_path.to_owned(),
+        ExtractSource::M3U,
+        tracks,
+    ))
 }
 
 /// Extract tracks from an M3U playlist file and write associated plainlist
@@ -523,6 +556,7 @@ fn extract_spotify_new(in_path: &Path) -> anyhow::Result<Vec<ExtractedPlainlist>
 
         extr_plainlists.push(ExtractedPlainlist::new_with_name(
             in_path.to_owned(),
+            ExtractSource::SpotifyExport,
             tracks,
             playlist.name.clone(),
         ));
@@ -628,7 +662,11 @@ fn extract_jspf_new(in_path: &Path) -> anyhow::Result<ExtractedPlainlist> {
         .collect();
     info!("Extracted {} tracks", tracks.len());
 
-    Ok(ExtractedPlainlist::new(in_path.to_owned(), tracks))
+    Ok(ExtractedPlainlist::new(
+        in_path.to_owned(),
+        ExtractSource::JSPF,
+        tracks,
+    ))
 }
 
 #[derive(Serialize, Deserialize, Debug)]
