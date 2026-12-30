@@ -190,7 +190,8 @@ pub fn process_extract_new(args: ExtractArgs) -> anyhow::Result<()> {
     }
 
     // plan output paths
-    todo!();
+    let output_paths =
+        plan_output_paths(&extr_plainlists, args.output.as_ref(), args.input.is_file())?;
 
     // write plainlists
     todo!();
@@ -251,7 +252,7 @@ fn discover_inputs(
 
 fn plan_output_paths(
     extr_plainlists: &[ExtractedPlainlist],
-    output: Option<&Path>,
+    output: Option<&PathBuf>,
     input_is_file: bool,
 ) -> anyhow::Result<Vec<PathBuf>> {
     if extr_plainlists.is_empty() {
@@ -261,6 +262,7 @@ fn plan_output_paths(
     if let Some(o) = output {
         if input_is_file {
             let ptype: PlaylistType = extr_plainlists[0].source.into();
+
             if ptype.contains_single_playlist() {
                 let name = extr_plainlists[0].name();
                 if o.is_dir() {
@@ -275,62 +277,112 @@ fn plan_output_paths(
                 } else {
                     bail!("wrong file extension or directory does not exist")
                 }
+            } else {
+                // ptype contains multiple playlists
+
+                if o.exists() && !o.is_dir() {
+                    bail!("output path must point to a directory");
+                }
+
+                // TODO: detect name clashes
+                return Ok(extr_plainlists
+                    .iter()
+                    .map(|extr_p| o.join(&extr_p.name()).with_added_extension("plainlist"))
+                    .collect());
             }
-            // TODO: ...
+        } else {
+            // input is dir
+
+            if o.exists() && !o.is_dir() {
+                bail!("output path must point to a directory");
+            }
+
+            let mut out = Vec::new();
+            for extr_p in extr_plainlists {
+                let ptype: PlaylistType = extr_p.source.into();
+
+                if ptype.contains_single_playlist() {
+                    // TODO: detect name clashes
+                    out.push(o.join(&extr_p.name()).with_added_extension("plainlists"));
+                } else {
+                    let this_o = o.join(extr_p.input_file.file_stem().unwrap());
+
+                    if this_o.exists() && !this_o.is_dir() {
+                        bail!(
+                            "cannot create dir '{}' because the name already exists",
+                            this_o.display()
+                        );
+                    }
+                    // TODO: detect name clashes
+                    out.push(
+                        this_o
+                            .join(&extr_p.name())
+                            .with_added_extension("plainlists"),
+                    );
+                }
+            }
+            return Ok(out);
         }
-        // TODO: ...
-
-        // if o.is_dir() || extr_plainlists.len() > 1 {
-        //     if o.exists() && !o.is_dir() {
-        //         bail!("output '{}' must be a directory", o.display());
-        //     }
-        //     if has_extension(&o, &["plainlist"]) {
-        //         bail!(
-        //             "cannot extract {} plainlists into a single file '{}'; specify a directory instead",
-        //             extr_plainlists.len(),
-        //             o.display()
-        //         );
-        //     }
-        // }
-
-        // if o.extension().is_some() {
-        //     if extr_plainlists.len() > 1 {
-        //         bail!(
-        //             "cannot extract {} plainlists into a single file '{}'; specify a directory instead",
-        //             extr_plainlists.len(),
-        //             o.display()
-        //         );
-        //     }
-        //
-        //     if has_extension(&o, &["plainlist"]) {
-        //         if extr_plainlists.len() == 1 {
-        //             return Ok(vec![o.to_owned()]);
-        //         } else {
-        //             bail!(
-        //                 "cannot extract {} plainlists into a single file '{}'; specify a directory instead",
-        //                 extr_plainlists.len(),
-        //                 o.display()
-        //             );
-        //         }
-        //     }
-        // }
-        //
-        // if o.extension().is_some() {
-        //     bail!(
-        //         "output '{}' must have the '.plainlist' extension",
-        //         o.display()
-        //     )
-        // }
-        //
-        // if !o.is_dir() {
-        //     bail!("invalid output path '{}'", o.display());
-        // }
     }
 
-    // if extr_plainlists.len() == 1 {
-    //     if let Some(o) = output {}
-    // }
-    todo!()
+    // output is None
+
+    if input_is_file {
+        let ptype: PlaylistType = extr_plainlists[0].source.into();
+
+        if ptype.contains_single_playlist() {
+            return Ok(vec![
+                extr_plainlists[0].input_file.with_extension("plainlist"),
+            ]);
+        } else {
+            let this_o = extr_plainlists[0].input_file.with_extension("");
+
+            if this_o.exists() && !this_o.is_dir() {
+                bail!(
+                    "cannot create dir '{}' because the name already exists",
+                    this_o.display()
+                );
+            }
+
+            // TODO: detect name clashes
+            return Ok(extr_plainlists
+                .iter()
+                .map(|extr_p| {
+                    this_o
+                        .join(&extr_p.name())
+                        .with_added_extension("plainlist")
+                })
+                .collect());
+        }
+    } else {
+        // input is dir
+
+        let mut out = Vec::new();
+        for extr_p in extr_plainlists {
+            let ptype: PlaylistType = extr_p.source.into();
+
+            if ptype.contains_single_playlist() {
+                // TODO: detect name clashes
+                out.push(extr_p.input_file.with_extension("plainlist"));
+            } else {
+                let this_o = extr_p.input_file.with_extension("");
+
+                if this_o.exists() && !this_o.is_dir() {
+                    bail!(
+                        "cannot create dir '{}' because the name already exists",
+                        this_o.display()
+                    );
+                }
+                // TODO: detect name clashes
+                out.push(
+                    this_o
+                        .join(&extr_p.name())
+                        .with_added_extension("plainlists"),
+                );
+            }
+        }
+        return Ok(out);
+    }
 }
 
 // --------- M3U ------------
