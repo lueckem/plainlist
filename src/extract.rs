@@ -144,7 +144,7 @@ pub struct ExtractArgs {
 ///
 /// This function processes input files in various formats and converts them
 /// to plainlist format. It determines the source type automatically when not specified.
-pub fn process_extract(args: ExtractArgs) -> anyhow::Result<()> {
+pub fn process_extract_old(args: ExtractArgs) -> anyhow::Result<()> {
     let Some(extr_source) = args
         .from
         .clone()
@@ -162,7 +162,7 @@ pub fn process_extract(args: ExtractArgs) -> anyhow::Result<()> {
     }
 }
 
-pub fn process_extract_new(args: ExtractArgs) -> anyhow::Result<()> {
+pub fn process_extract(args: ExtractArgs) -> anyhow::Result<()> {
     // collect inputs
     let inputs = discover_inputs(&args.input, args.from)?;
     if inputs.is_empty() {
@@ -189,12 +189,10 @@ pub fn process_extract_new(args: ExtractArgs) -> anyhow::Result<()> {
         }
     }
 
-    // plan output paths
     let output_paths =
         plan_output_paths(&extr_plainlists, args.output.as_ref(), args.input.is_file())?;
 
-    // write plainlists
-    todo!();
+    write_plainlists(&extr_plainlists, &output_paths)?;
 
     Ok(())
 }
@@ -269,9 +267,10 @@ fn plan_output_paths(
                     return Ok(vec![o.join(&name).with_added_extension("plainlist")]);
                 }
 
-                if ptype.matches_path(o) {
-                    if !o.parent().unwrap().is_dir() {
-                        bail!("directory does not exist");
+                if PlaylistType::Plainlist.matches_path(o) {
+                    let parent = o.parent().unwrap();
+                    if !parent.is_empty() && !parent.is_dir() {
+                        bail!("directory '{}' does not exist", parent.display());
                     }
                     return Ok(vec![o.to_owned()]);
                 } else {
@@ -383,6 +382,16 @@ fn plan_output_paths(
         }
         return Ok(out);
     }
+}
+
+fn write_plainlists(
+    extr_plainlists: &[ExtractedPlainlist],
+    output_paths: &[PathBuf],
+) -> anyhow::Result<()> {
+    for (extr_p, o) in extr_plainlists.iter().zip(output_paths) {
+        write_plainlist(&extr_p.tracks, o, false)?;
+    }
+    Ok(())
 }
 
 // --------- M3U ------------
