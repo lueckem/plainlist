@@ -140,3 +140,79 @@ fn extract_jspf_file_output_file_2() -> anyhow::Result<()> {
     dir.close()?;
     Ok(())
 }
+
+/// `plainlist extract -o vibes.txt desert_vibes.jspf`
+#[test]
+fn extract_jspf_file_output_file_err_file_ext() -> anyhow::Result<()> {
+    let (dir, fixtures) = setup_test()?;
+    dir.child("desert_vibes.jspf")
+        .write_file(&fixtures.jspf("desert_vibes"))?;
+
+    let mut c = Command::cargo_bin("plainlist")?;
+    c.current_dir(dir.path()).arg("extract");
+    c.arg("-o").arg("vibes.txt");
+    c.arg("desert_vibes.jspf");
+    c.assert().failure();
+
+    dir.close()?;
+    Ok(())
+}
+
+/// `plainlist extract -o plainlists/vibes.plainlist desert_vibes.jspf`
+#[test]
+fn extract_jspf_file_output_file_err_dir_not_exist() -> anyhow::Result<()> {
+    let (dir, fixtures) = setup_test()?;
+    dir.child("desert_vibes.jspf")
+        .write_file(&fixtures.jspf("desert_vibes"))?;
+
+    let mut c = Command::cargo_bin("plainlist")?;
+    c.current_dir(dir.path()).arg("extract");
+    c.arg("-o").arg("plainlists/vibes.plainlist");
+    c.arg("desert_vibes.jspf");
+    c.assert().failure();
+
+    dir.close()?;
+    Ok(())
+}
+
+/// `plainlist extract -o plainlists desert_vibes.jspf`
+#[test]
+fn extract_jspf_file_output_dir() -> anyhow::Result<()> {
+    let (dir, fixtures) = setup_test()?;
+    dir.child("desert_vibes.jspf")
+        .write_file(&fixtures.jspf("desert_vibes"))?;
+    let plainlists_dir = dir.child("plainlists");
+    plainlists_dir.create_dir_all()?;
+
+    let mut c = Command::cargo_bin("plainlist")?;
+    c.current_dir(dir.path()).arg("extract");
+    c.arg("-o").arg("plainlists");
+    c.arg("desert_vibes.jspf");
+    c.assert().success();
+
+    plainlists_dir
+        .child("desert_vibes.plainlist")
+        .assert(predicate::path::eq_file(
+            fixtures.plainlist("desert_vibes_standard"),
+        ));
+
+    dir.close()?;
+    Ok(())
+}
+
+/// `plainlist extract -o plainlists desert_vibes.jspf`
+#[test]
+fn extract_jspf_file_output_dir_err_dir_not_exist() -> anyhow::Result<()> {
+    let (dir, fixtures) = setup_test()?;
+    dir.child("desert_vibes.jspf")
+        .write_file(&fixtures.jspf("desert_vibes"))?;
+
+    let mut c = Command::cargo_bin("plainlist")?;
+    c.current_dir(dir.path()).arg("extract");
+    c.arg("-o").arg("plainlists");
+    c.arg("desert_vibes.jspf");
+    c.assert().failure();
+
+    dir.close()?;
+    Ok(())
+}
