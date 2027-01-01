@@ -256,5 +256,3 @@ fn extract_m3u_file_output_dir_err_dir_not_exist() -> anyhow::Result<()> {
     dir.close()?;
     Ok(())
 }
-
-// TODO: test extract dir

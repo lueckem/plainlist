@@ -302,7 +302,7 @@ fn plan_output_paths(
 
                 if ptype.contains_single_playlist() {
                     // TODO: detect name clashes
-                    out.push(o.join(&extr_p.name()).with_added_extension("plainlists"));
+                    out.push(o.join(&extr_p.name()).with_added_extension("plainlist"));
                 } else {
                     let this_o = o.join(extr_p.input_file.file_stem().unwrap());
 
@@ -316,7 +316,7 @@ fn plan_output_paths(
                     out.push(
                         this_o
                             .join(&extr_p.name())
-                            .with_added_extension("plainlists"),
+                            .with_added_extension("plainlist"),
                     );
                 }
             }
@@ -376,7 +376,7 @@ fn plan_output_paths(
                 out.push(
                     this_o
                         .join(&extr_p.name())
-                        .with_added_extension("plainlists"),
+                        .with_added_extension("plainlist"),
                 );
             }
         }
@@ -389,7 +389,12 @@ fn write_plainlists(
     output_paths: &[PathBuf],
 ) -> anyhow::Result<()> {
     for (extr_p, o) in extr_plainlists.iter().zip(output_paths) {
-        write_plainlist(&extr_p.tracks, o, false)?;
+        let parent = o.parent().unwrap();
+        if !parent.is_empty() {
+            std::fs::create_dir_all(parent)?;
+        }
+        write_plainlist(&extr_p.tracks, o, false)
+            .with_context(|| format!("failed to write plainlist to '{}'", o.display()))?;
     }
     Ok(())
 }
