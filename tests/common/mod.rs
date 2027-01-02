@@ -32,6 +32,13 @@ impl Fixtures {
         self.root.join("jspf").join(name).with_extension("jspf")
     }
 
+    pub fn spotify_export(&self, name: &str) -> PathBuf {
+        self.root
+            .join("spotify_export")
+            .join(name)
+            .with_extension("json")
+    }
+
     /// Read m3u file from fixtures and convert to absolute paths.
     ///
     /// The m3u fixtures contain relative paths '{library_dir}/...'.

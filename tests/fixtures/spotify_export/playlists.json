@@ -1,0 +1,75 @@
+{
+  "playlists" : [ {
+    "name" : "Desert Vibes",
+    "items" : [ {
+      "track" : {
+        "trackName" : "Desert Power (feat. Duke L)",
+        "artistName" : "Paul",
+        "albumName" : "Voice from the Outer World"
+      }
+    }, {
+      "track" : {
+        "trackName" : "Bloodlines in the Sand",
+        "artistName" : "Lady J",
+        "albumName" : "The Other Memory"
+      }
+    }, {
+      "track" : {
+        "trackName" : "Stil Suit Up",
+        "artistName" : "Stil",
+        "albumName" : "Don't stop Believin'"
+      }
+    }, {
+      "track" : {
+        "trackName" : "Enter Sandmouse",
+        "artistName" : "Paul",
+        "albumName" : "Voice from the Outer World"
+      }
+    }, {
+      "track" : {
+        "trackName" : "Water of Life (feat. Paul)",
+        "artistName" : "Lady J",
+        "albumName" : "The Other Memory"
+      }
+    }, {
+      "track" : {
+        "trackName" : "Don't stop Believin'",
+        "artistName" : "Stil",
+        "albumName" : "Don't stop Believin'"
+      }
+    }, {
+      "track" : {
+        "trackName" : "Sandwalking on Sunshine (feat. Chani)",
+        "artistName" : "Paul",
+        "albumName" : "Voice from the Outer World"
+      }
+    } ]
+  }, {
+    "name": "Desert Power",
+    "items": [ {
+      "track": {
+        "trackName" : "Desert Power (feat. Duke L)",
+        "artistName" : "Paul",
+        "albumName" : "Voice from the Outer World"
+        }
+    }, {
+      "track": {
+        "trackName" : "Desert Power (single version) (feat. Duke L)",
+        "artistName" : "Paul",
+        "albumName" : "Desert Power"
+      }
+    }, {
+      "track": {
+        "trackName" : "Desert Power - Halleck remix (feat. Duke L)",
+        "artistName" : "Paul",
+        "albumName" : "Desert Power"
+      }
+    }, {
+      "track": {
+        "trackName" : "Desert Power (live) (feat. Duke L)",
+        "artistName" : "Paul",
+        "albumName" : "Desert Power"
+      }
+    } ]
+  } ]
+}

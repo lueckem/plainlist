@@ -165,6 +165,7 @@ pub fn process_extract_old(args: ExtractArgs) -> anyhow::Result<()> {
 pub fn process_extract(args: ExtractArgs) -> anyhow::Result<()> {
     // collect inputs
     let inputs = discover_inputs(&args.input, args.from)?;
+    debug!("discovered inputs: {:?}", inputs);
     if inputs.is_empty() {
         info!("Found nothing to extract");
         return Ok(());
@@ -180,17 +181,14 @@ pub fn process_extract(args: ExtractArgs) -> anyhow::Result<()> {
             Ok(eps) => extr_plainlists.extend(eps),
             Err(err) => {
                 error!("Failed to extract '{}': {:#}", in_path.display(), err);
-                continue;
             }
         }
-        if let Ok(eps) = extr_source.extract(&in_path) {
-            extr_plainlists.extend(eps);
-        } else {
-        }
     }
+    debug!("extracted {} plainlists", extr_plainlists.len());
 
     let output_paths =
         plan_output_paths(&extr_plainlists, args.output.as_ref(), args.input.is_file())?;
+    debug!("writing to output paths: {:?}", output_paths);
 
     write_plainlists(&extr_plainlists, &output_paths)?;
 
